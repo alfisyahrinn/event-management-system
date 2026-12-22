@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\DrawMode;
+use App\Enums\DrawResultStatus;
 use App\Enums\Permission;
 use App\Enums\UserRole;
 use App\Http\Resources\ActivityLogResource;
@@ -102,7 +103,12 @@ final class PimSnapshotService
         return [
             'version' => 1,
             'events' => $this->resolve(EventResource::collection(
-                Event::query()->withCount(['participants' => fn ($q) => $q->where('is_simulation', false), 'prizes'])->orderBy('id')->get(),
+                Event::query()->withCount([
+                    'participants' => fn ($q) => $q->where('is_simulation', false),
+                    'prizes',
+                    'drawResults as winners_count' => fn ($q) => $q->where('mode', DrawMode::Official->value)
+                        ->whereIn('status', DrawResultStatus::values(DrawResultStatus::active())),
+                ])->orderBy('id')->get(),
             ), $request),
             'activeEventId' => (string) $event->id,
             'participants' => $this->resolve(ParticipantResource::collection(
@@ -127,6 +133,7 @@ final class PimSnapshotService
                 'label' => $h->label,
                 'lastSeen' => $h->last_seen_at->getTimestampMs(),
             ])->values()->all(),
+            'dataVersion' => Doorbell::dataVersion($event->id),
             'lastSyncedAt' => now()->toIso8601ZuluString(),
         ];
     }

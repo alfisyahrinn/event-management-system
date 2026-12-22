@@ -1,6 +1,6 @@
 import React from 'react';
 import { Award } from 'lucide-react';
-import { PIM_LOGO_URL } from '../data/seedData.ts';
+import { PIM_LOGO_URL } from '../data/constants.ts';
 import type { DrawResult, Prize } from '../types/index.ts';
 
 interface MysteryCard3DProps {

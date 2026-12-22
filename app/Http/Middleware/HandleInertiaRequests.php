@@ -32,7 +32,10 @@ final class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('app.name'),
-            'flash' => fn (): array => ['toast' => $request->session()->get('toast')],
+            'flash' => fn (): array => [
+                'toast' => $request->session()->get('toast'),
+                'stageToken' => $request->session()->get('stageToken'), // plain device token, shown once
+            ],
             'pim' => fn (): ?array => $this->snapshot($request),
             // Local convenience only: pre-fills the login form. Never sent in production.
             'demoLogin' => fn (): ?array => app()->isLocal() ? ['username' => 'superadmin', 'password' => config('pim.demo_password')] : null,

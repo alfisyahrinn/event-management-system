@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\Event;
 use App\Services\AuthService;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,14 +20,18 @@ final class LoginController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Login');
+        $event = Event::query()->where('is_active', true)->first(['name', 'year']);
+
+        // Only the public event title is shown next to the form.
+        return Inertia::render('Login', ['event' => $event ? ['name' => $event->name, 'year' => $event->year] : null]);
     }
 
     public function store(LoginRequest $request): RedirectResponse
     {
-        $this->auth->login($request, $request->string('username')->toString(), $request->string('password')->toString(), $request->boolean('remember'));
+        $user = $this->auth->login($request, $request->string('username')->toString(), $request->string('password')->toString(), $request->boolean('remember'));
 
-        return redirect()->intended('/dashboard');
+        return redirect()->intended('/dashboard')
+            ->with('toast', Toast::success('Selamat datang, '.$user->role->label()));
     }
 
     public function destroy(Request $request): RedirectResponse

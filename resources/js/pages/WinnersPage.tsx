@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Award, ChevronDown, Download, FileSpreadsheet, FileText, Printer, Search } from 'lucide-react';
-import { PIM_LOGO_URL } from '../data/seedData.ts';
+import { PIM_LOGO_URL } from '../data/constants.ts';
 import { usePimStore } from '../store/usePimStore.tsx';
 import { exportWinnersByCategoryExcel } from '../utils/excelHelper.ts';
 import { exportWinnersByCategoryPdf } from '../utils/pdfHelper.ts';

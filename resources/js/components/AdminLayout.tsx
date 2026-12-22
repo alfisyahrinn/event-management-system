@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
   Award,
   CalendarDays,
@@ -15,8 +15,10 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { PIM_LOGO_URL } from '../data/seedData.ts';
+import { PIM_LOGO_URL } from '../data/constants.ts';
 import { usePimStore } from '../store/usePimStore.tsx';
+import { ROLE_LABELS } from '../types/index.ts';
+import { PageSkeleton } from './PageSkeleton.tsx';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -38,8 +40,8 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
     setDrawMode,
     notify,
   } = usePimStore();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { url } = usePage();
+  const pathname = url.split('?')[0];
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -65,15 +67,24 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     setMobileOpen(false);
-  }, [location.pathname]);
+  }, [pathname]);
 
-  const stageHref = `#/stage/${activeEvent.id}`;
+  // Skeleton while the next page loads (menu clicks only, not saves or background refreshes)
+  const [navigating, setNavigating] = useState(false);
+  useEffect(() => {
+    const offStart = router.on('start', (event) => {
+      const visit = event.detail.visit;
+      setNavigating(visit.method === 'get' && !visit.only?.length);
+    });
+    const offFinish = router.on('finish', () => setNavigating(false));
+    return () => {
+      offStart();
+      offFinish();
+    };
+  }, []);
+
+  const stageHref = `/stage/${activeEvent.id}`;
   const isSim = state.activeDrawMode === 'SIMULATION';
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#031B3A] text-white">
@@ -99,23 +110,21 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         {NAV_ITEMS.filter((item) => !('perm' in item) || permissions[item.perm]).map((item) => {
           const Icon = item.icon;
           return (
-            <NavLink
+            <Link
               key={item.to}
-              to={item.to}
+              href={item.to}
               title={collapsed ? item.label : undefined}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
-                  collapsed ? 'justify-center' : ''
-                } ${
-                  isActive
-                    ? 'bg-[#0068AC] text-white shadow-sm'
-                    : 'text-blue-100/80 hover:bg-white/10 hover:text-white'
-                }`
-              }
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                collapsed ? 'justify-center' : ''
+              } ${
+                pathname === item.to || pathname.startsWith(`${item.to}/`)
+                  ? 'bg-[#0068AC] text-white shadow-sm'
+                  : 'text-blue-100/80 hover:bg-white/10 hover:text-white'
+              }`}
             >
               <Icon className="h-4.5 w-4.5 shrink-0" />
               {!collapsed && <span className="truncate">{item.label}</span>}
-            </NavLink>
+            </Link>
           );
         })}
       </nav>
@@ -134,7 +143,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         </button>
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={logout}
           className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-red-200 hover:bg-red-500/15 hover:text-white whitespace-nowrap ${
             collapsed ? 'justify-center' : ''
           }`}
@@ -211,7 +220,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               <span className="hidden md:inline text-xs font-medium text-slate-500 whitespace-nowrap">
                 {connectedStages.length > 0
                   ? `${connectedStages.length} Layar Panggung Terhubung`
-                  : 'Super Admin'}
+                  : (state.currentUser ? ROLE_LABELS[state.currentUser.role] : '')}
               </span>
             </div>
           </div>
@@ -235,10 +244,10 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
 
         <main
           className={`flex-1 w-full mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-6 ${
-            location.pathname.startsWith('/lucky-draw/control') ? 'max-w-none' : 'max-w-[1440px]'
+            pathname.startsWith('/lucky-draw/control') ? 'max-w-none' : 'max-w-[1440px]'
           }`}
         >
-          {children}
+          {navigating ? <PageSkeleton /> : children}
         </main>
       </div>
     </div>

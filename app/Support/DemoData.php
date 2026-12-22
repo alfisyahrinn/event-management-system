@@ -79,11 +79,11 @@ final class DemoData
         return [
             self::prize('Hadiah 6', 'Jam Tangan', 'Jam tangan eksklusif edisi apresiasi karyawan PT Pupuk Iskandar Muda.', 5, 'watch', 'ROYAL_BLUE', 'CLASSIC'),
             self::prize('Hadiah 5', 'Tablet', 'Tablet layar lebar performa tinggi untuk produktivitas dan hiburan keluarga.', 4, 'tablet', 'ROYAL_BLUE', 'CLASSIC'),
-            self::prize('Hadiah 4', 'Smartphone', 'Smartphone flagship kamera profesional edisi titanium.', 3, 'smartphone', 'SAPPHIRE', 'CINEMATIC'),
-            self::prize('Hadiah 3', 'Smart TV 55 Inch', 'Televisi pintar Ultra HD 4K 55 inci dengan layar tanpa bingkai.', 2, 'tv', 'SAPPHIRE', 'CINEMATIC'),
-            self::prize('Hadiah 2', 'Laptop', 'Laptop ultrathin berbahan aluminium premium untuk kinerja maksimal.', 1, 'laptop', 'SAPPHIRE', 'CINEMATIC'),
-            self::prize('Hadiah 1', 'Sepeda Motor', 'Sepeda motor matic modern warna biru metalik edisi spesial.', 1, 'motor', 'GOLD_PRESTIGE', 'CINEMATIC'),
-            self::prize('Grand Door Prize', 'Mobil', 'Hadiah utama SUV modern warna putih mutiara untuk satu karyawan beruntung.', 1, 'car', 'GOLD_PRESTIGE', 'GOLDEN_MOMENT', true),
+            self::prize('Hadiah 4', 'Smartphone', 'Smartphone flagship kamera profesional edisi titanium.', 3, 'smartphone', 'SAPPHIRE', 'CINEMATIC', false, 'prize_smartphone_1797821031499.jpg'),
+            self::prize('Hadiah 3', 'Smart TV 55 Inch', 'Televisi pintar Ultra HD 4K 55 inci dengan layar tanpa bingkai.', 2, 'tv', 'SAPPHIRE', 'CINEMATIC', false, 'prize_smart_tv_1797821031392.jpg'),
+            self::prize('Hadiah 2', 'Laptop', 'Laptop ultrathin berbahan aluminium premium untuk kinerja maksimal.', 1, 'laptop', 'SAPPHIRE', 'CINEMATIC', false, 'prize_laptop_1797821033574.jpg'),
+            self::prize('Hadiah 1', 'Sepeda Motor', 'Sepeda motor matic modern warna biru metalik edisi spesial.', 1, 'motor', 'GOLD_PRESTIGE', 'CINEMATIC', false, 'prize_motor_1797821031716.jpg'),
+            self::prize('Grand Door Prize', 'Mobil', 'Hadiah utama SUV modern warna putih mutiara untuk satu karyawan beruntung.', 1, 'car', 'GOLD_PRESTIGE', 'GOLDEN_MOMENT', true, 'prize_mobil_grand_1797821031988.jpg'),
         ];
     }
 
@@ -109,6 +109,7 @@ final class DemoData
         string $theme,
         string $animation,
         bool $grand = false,
+        ?string $image = null,
     ): array {
         return [
             'tier_name' => $tier,
@@ -119,6 +120,7 @@ final class DemoData
             'card_theme' => $theme,
             'animation_preset' => $animation,
             'is_grand_prize' => $grand,
+            'image_url' => $image ? "/images/{$image}" : null,
         ];
     }
 }

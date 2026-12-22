@@ -131,6 +131,9 @@ export interface PimEvent {
   isActive: boolean;
   configLocked: boolean;
   settings: EventSettings;
+  participantsCount?: number;
+  prizesCount?: number;
+  winnersCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -292,105 +295,48 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   STAGE_DISPLAY: 'Layar Panggung',
 };
 
-export const ROLE_PERMISSIONS: Record<
-  UserRole,
-  {
-    manageEvents: boolean;
-    manageParticipants: boolean;
-    managePrizes: boolean;
-    runDraw: boolean;
-    confirmWinner: boolean;
-    cancelConfirmedWinner: boolean;
-    manageAttendance: boolean;
-    manageUsers: boolean;
-    manageSettings: boolean;
-    resetOfficial: boolean;
-    exportCardNumber: boolean;
-    viewAudit: boolean;
-  }
-> = {
-  SUPER_ADMIN: {
-    manageEvents: true,
-    manageParticipants: true,
-    managePrizes: true,
-    runDraw: true,
-    confirmWinner: true,
-    cancelConfirmedWinner: true,
-    manageAttendance: true,
-    manageUsers: true,
-    manageSettings: true,
-    resetOfficial: true,
-    exportCardNumber: true,
-    viewAudit: true,
-  },
-  ADMIN_EVENT: {
-    manageEvents: true,
-    manageParticipants: true,
-    managePrizes: true,
-    runDraw: true,
-    confirmWinner: true,
-    cancelConfirmedWinner: false,
-    manageAttendance: false,
-    manageUsers: false,
-    manageSettings: true,
-    resetOfficial: false,
-    exportCardNumber: true,
-    viewAudit: true,
-  },
-  OPERATOR_LUCKY_DRAW: {
-    manageEvents: false,
-    manageParticipants: false,
-    managePrizes: false,
-    runDraw: true,
-    confirmWinner: true,
-    cancelConfirmedWinner: false,
-    manageAttendance: false,
-    manageUsers: false,
-    manageSettings: false,
-    resetOfficial: false,
-    exportCardNumber: false,
-    viewAudit: false,
-  },
-  OPERATOR_ABSENSI: {
-    manageEvents: false,
-    manageParticipants: false,
-    managePrizes: false,
-    runDraw: false,
-    confirmWinner: false,
-    cancelConfirmedWinner: false,
-    manageAttendance: true,
-    manageUsers: false,
-    manageSettings: false,
-    resetOfficial: false,
-    exportCardNumber: false,
-    viewAudit: false,
-  },
-  VIEWER: {
-    manageEvents: false,
-    manageParticipants: false,
-    managePrizes: false,
-    runDraw: false,
-    confirmWinner: false,
-    cancelConfirmedWinner: false,
-    manageAttendance: false,
-    manageUsers: false,
-    manageSettings: false,
-    resetOfficial: false,
-    exportCardNumber: false,
-    viewAudit: true,
-  },
-  STAGE_DISPLAY: {
-    manageEvents: false,
-    manageParticipants: false,
-    managePrizes: false,
-    runDraw: false,
-    confirmWinner: false,
-    cancelConfirmedWinner: false,
-    manageAttendance: false,
-    manageUsers: false,
-    manageSettings: false,
-    resetOfficial: false,
-    exportCardNumber: false,
-    viewAudit: false,
-  },
+/** What a role may do. Sent by the server (single source of truth: App\Enums\UserRole). */
+export interface RolePermissions {
+  manageEvents: boolean;
+  manageParticipants: boolean;
+  managePrizes: boolean;
+  runDraw: boolean;
+  confirmWinner: boolean;
+  cancelConfirmedWinner: boolean;
+  manageAttendance: boolean;
+  manageUsers: boolean;
+  manageSettings: boolean;
+  resetOfficial: boolean;
+  exportCardNumber: boolean;
+  viewAudit: boolean;
+}
+
+export const NO_PERMISSIONS: RolePermissions = {
+  manageEvents: false,
+  manageParticipants: false,
+  managePrizes: false,
+  runDraw: false,
+  confirmWinner: false,
+  cancelConfirmedWinner: false,
+  manageAttendance: false,
+  manageUsers: false,
+  manageSettings: false,
+  resetOfficial: false,
+  exportCardNumber: false,
+  viewAudit: false,
 };
+
+export interface ConnectedStage {
+  tabId: string;
+  eventId: string;
+  label: string;
+  lastSeen: number;
+}
+
+/** What the server sends in the shared `pim` prop: the event data plus who is looking and what they may do. */
+export interface PimSnapshot extends PimAppState {
+  connectedStages: ConnectedStage[];
+  permissions: RolePermissions;
+  /** Changes whenever attendance or draw data changes; screens compare it to know when to reload. */
+  dataVersion?: number;
+}

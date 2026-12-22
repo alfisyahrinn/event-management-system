@@ -9,7 +9,7 @@ import {
   Search,
   XCircle,
 } from 'lucide-react';
-import { PIM_LOGO_URL } from '../data/seedData.ts';
+import { PIM_LOGO_URL } from '../data/constants.ts';
 import { usePimStore, type RfidScanResult } from '../store/usePimStore.tsx';
 import { audioManager } from '../utils/audioManager.ts';
 
@@ -87,12 +87,14 @@ export const AttendancePage: React.FC = () => {
     });
   }, [tkoParticipants, search, hatFilter]);
 
-  const handleScan = (rawCard?: string) => {
+  const handleScan = async (rawCard?: string) => {
     const code = (rawCard ?? cardInput).trim();
     if (!code) return;
-    const res = scanRfidCard(code);
-    setLastResult(res);
+    // Ready for the next card straight away; the answer shows when the server replies.
     setCardInput('');
+    inputRef.current?.focus();
+    const res = await scanRfidCard(code);
+    setLastResult(res);
 
     const audio = activeEvent.settings.audio;
     if (res.outcome === 'SUCCESS_TKO') audioManager.play('rfidTko', audio);

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { Trophy } from 'lucide-react';
-import { PIM_LOGO_URL, STAGE_BACKDROP_URL } from '../data/seedData.ts';
+import { PIM_LOGO_URL, STAGE_BACKDROP_URL } from '../data/constants.ts';
 import type { DrawResult, Participant, PimEvent, Prize, StageState } from '../types/index.ts';
 import { PrizeVisual } from './PrizeVisual.tsx';
 import { DrawHeading, FitHeight, WinnerList } from './DrawBoard.tsx';

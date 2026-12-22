@@ -25,10 +25,11 @@ export const UsersPage: React.FC = () => {
   });
   const [tokenLabel, setTokenLabel] = useState('');
 
-  const handleAddUser = (e: React.FormEvent) => {
+  const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.username.trim()) return;
-    addUser({ ...form, active: true });
+    const res = await addUser(form);
+    if (!res.ok) return; // the store shows why
     setModalOpen(false);
     setForm({ name: '', username: '', email: '', role: 'SUPER_ADMIN', unit: 'SDM & Umum' });
   };

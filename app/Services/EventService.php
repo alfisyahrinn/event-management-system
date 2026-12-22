@@ -75,6 +75,20 @@ final class EventService
         return $event;
     }
 
+    /**
+     * Saves the sound settings (mute, volumes) that every screen of this event shares.
+     *
+     * @param  array<string, bool|int>  $audio
+     */
+    public function updateAudio(Event $event, array $audio): Event
+    {
+        $settings = EventSettings::merge($event->settings);
+        $settings['audio'] = [...$settings['audio'], ...$audio];
+        $event->update(['settings' => $settings]);
+
+        return $event;
+    }
+
     /** Copies the setup (settings and prizes) of an event into a new draft. Participants and results are not copied. */
     public function duplicate(Event $source): Event
     {

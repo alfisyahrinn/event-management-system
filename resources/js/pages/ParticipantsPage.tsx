@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@inertiajs/react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
-import { UNIT_KERJA_LIST } from '../data/seedData.ts';
+import { UNIT_KERJA_LIST } from '../data/constants.ts';
 import { usePimStore } from '../store/usePimStore.tsx';
 import type { DrawResult, Participant, ParticipantCategory } from '../types/index.ts';
 import { downloadParticipantTemplate, exportParticipantsExcel } from '../utils/excelHelper.ts';
@@ -136,10 +136,10 @@ export const ParticipantsPage: React.FC = () => {
     setModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    const res = editing ? updateParticipant(editing.id, form) : addParticipant(form);
+    const res = await (editing ? updateParticipant(editing.id, form) : addParticipant(form));
     if (!res.ok) {
       setFormError(res.error || 'Gagal menyimpan data peserta.');
       return;
@@ -195,7 +195,7 @@ export const ParticipantsPage: React.FC = () => {
           {permissions.manageParticipants && (
             <>
               <Link
-                to="/participants/import"
+                href="/participants/import"
                 className="flex items-center gap-1.5 rounded-lg border border-[#004B87]/30 bg-blue-50/70 px-3 py-2 text-xs font-semibold text-[#004B87] hover:bg-blue-100/70 whitespace-nowrap"
               >
                 <Upload className="h-3.5 w-3.5" />
@@ -602,10 +602,7 @@ export const ParticipantsPage: React.FC = () => {
         variant="danger"
         onCancel={() => setConfirmDel(null)}
         onConfirm={() => {
-          if (confirmDel) {
-            const res = deleteParticipant(confirmDel.id);
-            if (!res.ok) notify('Tidak dapat menghapus', res.error, 'error');
-          }
+          if (confirmDel) void deleteParticipant(confirmDel.id); // failure is toasted by the store
           setConfirmDel(null);
         }}
       />

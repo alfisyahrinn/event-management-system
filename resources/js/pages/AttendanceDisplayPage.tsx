@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { usePage } from '@inertiajs/react';
 import { CheckCircle2, Maximize2, Minimize2, ScanLine } from 'lucide-react';
-import { PIM_LOGO_URL } from '../data/seedData.ts';
-import { usePimStore } from '../store/usePimStore.tsx';
+import { PIM_LOGO_URL } from '../data/constants.ts';
+import { usePimStore, useStageToken } from '../store/usePimStore.tsx';
 import type { AttendanceRecord } from '../types/index.ts';
 
 const SHOW_MS = 7000;
 
 // Public front-of-house monitor: greets each person right after their RFID check-in.
 export const AttendanceDisplayPage: React.FC = () => {
-  const { eventId } = useParams<{ eventId?: string }>();
+  const { eventId } = usePage<{ eventId?: string }>().props;
+  useStageToken();
   const { state, activeEvent } = usePimStore();
 
   const ev = useMemo(

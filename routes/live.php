@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Live\AttendanceScanController;
+use App\Http\Controllers\Live\AudioController;
 use App\Http\Controllers\Live\DrawController;
 use App\Http\Controllers\Live\HatController;
 use App\Http\Controllers\Live\SimulationController;
@@ -16,6 +17,7 @@ Route::middleware(['auth', 'throttle:live'])->group(function (): void {
 
     Route::middleware('can:runDraw')->group(function (): void {
         Route::post('events/{event}/draws', [DrawController::class, 'store'])->name('draw');
+        Route::post('events/{event}/audio', AudioController::class)->name('audio');
         Route::post('events/{event}/stage', [StageController::class, 'patch'])->name('stage.patch');
         Route::post('events/{event}/stage/prize', [StageController::class, 'selectPrize'])->name('stage.prize');
         Route::post('events/{event}/stage/view-mode', [StageController::class, 'setViewMode'])->name('stage.view-mode');

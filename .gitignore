@@ -31,3 +31,5 @@ Thumbs.db
 /storage/app/private/*
 *.bak
 /public/build
+
+/storage/inertia-devtools

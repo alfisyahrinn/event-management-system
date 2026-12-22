@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { usePage } from '@inertiajs/react';
 import { Maximize2, Minimize2, Volume2, VolumeX } from 'lucide-react';
 import { StageCanvas } from '../components/StageCanvas.tsx';
-import { usePimStore } from '../store/usePimStore.tsx';
+import { usePimStore, useStageToken } from '../store/usePimStore.tsx';
 import { audioManager } from '../utils/audioManager.ts';
 import { sfx } from '../box3d/sound.js';
 
 export const LiveStagePage: React.FC = () => {
-  const { eventId } = useParams<{ eventId?: string }>();
+  const { eventId } = usePage<{ eventId?: string }>().props;
+  useStageToken(); // remembers ?token= so reloads of this big screen keep working
   const {
     state,
     activeEvent,
+    permissions,
     sendStageHeartbeat,
     updateStageState,
     updateAudioSettings,
@@ -127,12 +129,12 @@ export const LiveStagePage: React.FC = () => {
     audioManager.unlock();
     sfx.unlock();
     setAudioOn(true);
-    updateStageState({ audioUnlocked: true }, 'Audio Panggung Aktif');
     audioManager.play('cardSelect', stageEvent.settings.audio);
   };
 
   const handleWinnerLanded = (winner: { id: string; slotIndex: number }) => {
-    if (state.stageState.pendingWinnerResultId === winner.id) {
+    // Only a logged-in operator may command the stage; a token-only screen just plays the reveal locally.
+    if (permissions.runDraw && state.stageState.pendingWinnerResultId === winner.id) {
       revealSlotOnStage(winner.slotIndex);
     }
   };
@@ -205,7 +207,7 @@ export const LiveStagePage: React.FC = () => {
           {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
         </button>
         <a
-          href="#/lucky-draw/control"
+          href="/lucky-draw/control"
           className="rounded-lg bg-[#031B3A]/75 border border-white/20 px-2.5 py-2 text-[11px] font-medium text-white backdrop-blur-sm hover:bg-[#031B3A]"
         >
           Dashboard

@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, Download, FileSpreadsheet, Upload } from 'lucide-react';
 import { usePimStore } from '../store/usePimStore.tsx';
 import type { ParticipantCategory } from '../types/index.ts';
@@ -83,8 +83,8 @@ export const ParticipantsImportPage: React.FC = () => {
     }
     setProgress(25);
     window.setTimeout(() => setProgress(70), 180);
-    window.setTimeout(() => {
-      const res = importParticipantsBatch(
+    window.setTimeout(async () => {
+      const res = await importParticipantsBatch(
         usable.map((r) => ({
           name: r.name,
           badge: r.badge,
@@ -94,9 +94,9 @@ export const ParticipantsImportPage: React.FC = () => {
         })),
         strategy,
       );
-      setProgress(100);
-      setSummary(res);
-      notify('Import peserta selesai', `${res.inserted} baru · ${res.updated} diperbarui · ${res.skipped} dilewati.`, 'success');
+      setProgress(res.ok ? 100 : 0);
+      // the store already showed the "import selesai" / error toast
+      if (res.ok) setSummary(res);
     }, 420);
   };
 
@@ -105,7 +105,7 @@ export const ParticipantsImportPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <Link
-            to="/participants"
+            href="/participants"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0068AC] hover:text-[#004B87] mb-2"
           >
             <ArrowLeft className="h-3.5 w-3.5" />

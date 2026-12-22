@@ -15,6 +15,6 @@ export const PRIZE_PHOTOS = [
   ['12-iPad-Gen-11.png', 'iPad Gen 11'],
 ].map(([file, name]) => ({
   name,
-  imageUrl: `/prizes/lucky-draw/${file}`,
-  listImageUrl: `/prizes/daftar-hadiah/${file}`,
+  imageUrl: `/images/prizes/lucky-draw/${file}`,
+  listImageUrl: `/images/prizes/daftar-hadiah/${file}`,
 }));

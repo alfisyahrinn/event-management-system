@@ -177,7 +177,7 @@ export const ControlCenterPage: React.FC = () => {
   );
 
   const runSingleCardDraw = useCallback(
-    (slotIndexOverride?: number) => {
+    async (slotIndexOverride?: number) => {
       if (!permissions.runDraw) {
         notify('Akses ditolak', 'Peran Anda tidak memiliki izin menjalankan pengundian.', 'error');
         return;
@@ -205,9 +205,14 @@ export const ControlCenterPage: React.FC = () => {
       }
 
       // Immediately draw fairly on CSPRNG before animation begins so refresh cannot alter result
-      const pick = drawSlotWinner({ prizeId: activePrize.id, slotIndex });
+      // The server picks the winner (secure random, one winner per person) before any animation starts.
+      setBusy(true);
+      busyRef.current = true;
+      const pick = await drawSlotWinner({ prizeId: activePrize.id, slotIndex });
       if (!pick.ok || !pick.result) {
-        notify('Pengundian gagal', pick.error, 'error');
+        // the store already showed the reason; free the console again
+        setBusy(false);
+        busyRef.current = false;
         setAutoActive(false);
         return;
       }
@@ -419,8 +424,8 @@ export const ControlCenterPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [runSingleCardDraw, autoActive, showPairing, activeEvent.settings.audio.muted, updateAudioSettings]);
 
-  const stageUrl = `${window.location.origin}${window.location.pathname}#/stage/${activeEvent.id}`;
-  const stageHref = `#/stage/${activeEvent.id}`;
+  const stageUrl = `${window.location.origin}/stage/${activeEvent.id}`;
+  const stageHref = `/stage/${activeEvent.id}`;
 
   const isSim = state.activeDrawMode === 'SIMULATION';
 
@@ -789,7 +794,8 @@ export const ControlCenterPage: React.FC = () => {
               </button>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Buka URL berikut di tab baru atau monitor eksternal (extended display). Kontrol dan animasi tersinkronisasi secara realtime melalui kanal browser lokal.
+              Buka URL berikut di tab baru atau monitor eksternal (extended display) pada komputer yang sudah login. Kontrol dan animasi tersinkronisasi secara realtime melalui server.
+              Untuk komputer layar yang tidak login, buat token perangkat di menu Pengguna lalu tambahkan <span className="font-mono">?token=…</span> pada URL.
             </p>
             <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-[#F8FAFD] p-2.5">
               <input

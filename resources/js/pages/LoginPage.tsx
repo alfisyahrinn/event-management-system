@@ -1,41 +1,29 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
-import { PIM_LOGO_URL, STAGE_BACKDROP_URL } from '../data/seedData.ts';
-import { usePimStore } from '../store/usePimStore.tsx';
+import { PIM_LOGO_URL, STAGE_BACKDROP_URL } from '../data/constants.ts';
+
+interface LoginProps {
+  event: { name: string; year: number } | null;
+  demoLogin: { username: string; password: string } | null;
+  [key: string]: unknown;
+}
 
 export const LoginPage: React.FC = () => {
-  const { login, activeEvent, notify } = usePimStore();
-  const navigate = useNavigate();
+  // Pre-filled only on a local machine (the server sends it only when APP_ENV=local)
+  const { demoLogin, event: activeEvent } = usePage<LoginProps>().props;
 
-  const [username, setUsername] = useState('superadmin');
-  const [password, setPassword] = useState('pim2026');
+  const { data, setData, post, processing, errors } = useForm({
+    username: demoLogin?.username ?? '',
+    password: demoLogin?.password ?? '',
+  });
   const [showPass, setShowPass] = useState(false);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const error = errors.username ?? errors.password ?? '';
+  const loading = processing;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    if (!username.trim()) {
-      setError('Username wajib diisi.');
-      return;
-    }
-    if (password.trim().length < 4) {
-      setError('Kata sandi minimal 4 karakter.');
-      return;
-    }
-    setLoading(true);
-    window.setTimeout(() => {
-      const ok = login(username.trim(), 'SUPER_ADMIN');
-      setLoading(false);
-      if (!ok) {
-        setError('Username tidak sesuai. Gunakan: superadmin');
-        return;
-      }
-      notify('Selamat datang, Super Admin', undefined, 'success');
-      navigate('/dashboard');
-    }, 220);
+    post('/login');
   };
 
   return (
@@ -70,7 +58,7 @@ export const LoginPage: React.FC = () => {
 
         <div className="relative z-10 max-w-xl">
           <div className="text-sm font-medium text-[#FFE394]">
-            {activeEvent.name} · {activeEvent.year}
+            {activeEvent ? `${activeEvent.name} · ${activeEvent.year}` : 'PIM Event'}
           </div>
           <h1 className="mt-3 font-[var(--font-stage)] text-4xl font-bold leading-tight tracking-tight text-white [text-wrap:balance]">
             Sistem Acara, Absensi RFID &amp; Lucky Draw
@@ -117,8 +105,8 @@ export const LoginPage: React.FC = () => {
                 <input
                   id="login-username"
                   type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  value={data.username}
+                  onChange={(e) => setData('username', e.target.value)}
                   placeholder="superadmin"
                   className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-[#102A43] focus:border-[#0068AC] focus:outline-none focus:ring-2 focus:ring-[#0068AC]/15"
                 />
@@ -134,8 +122,8 @@ export const LoginPage: React.FC = () => {
                 <input
                   id="login-password"
                   type={showPass ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={data.password}
+                  onChange={(e) => setData('password', e.target.value)}
                   placeholder="Masukkan kata sandi"
                   className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-10 text-sm text-[#102A43] focus:border-[#0068AC] focus:outline-none focus:ring-2 focus:ring-[#0068AC]/15"
                 />
@@ -166,19 +154,14 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          <div className="mt-6 rounded-lg border border-slate-200 bg-[#F8FAFD] px-4 py-3 text-xs text-slate-600">
-            Akun default: <strong className="font-mono text-[#102A43]">superadmin</strong> · sandi minimal 4 karakter.
-          </div>
+          {demoLogin && (
+            <div className="mt-6 rounded-lg border border-slate-200 bg-[#F8FAFD] px-4 py-3 text-xs text-slate-600">
+              Akun default: <strong className="font-mono text-[#102A43]">{demoLogin.username}</strong> (hanya tampil di komputer lokal).
+            </div>
+          )}
 
           <div className="mt-6 text-center text-xs text-slate-400">
-            Ingin langsung membuka layar panggung LED?{' '}
-            <button
-              type="button"
-              onClick={() => navigate(`/stage/${activeEvent.id}`)}
-              className="font-medium text-[#004B87] hover:underline"
-            >
-              Buka Live Stage
-            </button>
+            Layar panggung LED dibuka dengan tautan token dari menu Pengguna.
           </div>
         </div>
       </div>

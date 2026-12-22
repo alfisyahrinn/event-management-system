@@ -31,6 +31,7 @@ final class EventResource extends JsonResource
             'settings' => EventSettings::merge($this->settings),
             'participantsCount' => $this->whenCounted('participants'),
             'prizesCount' => $this->whenCounted('prizes'),
+            'winnersCount' => $this->when($this->getAttribute('winners_count') !== null, fn (): int => (int) $this->winners_count),
             'createdAt' => $this->created_at->toIso8601ZuluString(),
             'updatedAt' => $this->updated_at->toIso8601ZuluString(),
         ];

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Download, Printer } from 'lucide-react';
-import { PIM_LOGO_URL } from '../data/seedData.ts';
+import { PIM_LOGO_URL } from '../data/constants.ts';
 import { usePimStore } from '../store/usePimStore.tsx';
 import { exportFullReportWorkbook } from '../utils/excelHelper.ts';
 

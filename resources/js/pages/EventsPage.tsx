@@ -111,11 +111,10 @@ export const EventsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {state.events.map((ev) => {
-          const pCount = state.participants.filter((p) => p.eventId === ev.id).length;
-          const przCount = state.prizes.filter((p) => p.eventId === ev.id).length;
-          const wCount = state.drawResults.filter(
-            (r) => r.eventId === ev.id && (r.status === 'CONFIRMED' || r.status === 'PENDING'),
-          ).length;
+          // counted by the server: the page data only holds the active event's lists
+          const pCount = ev.participantsCount ?? 0;
+          const przCount = ev.prizesCount ?? 0;
+          const wCount = ev.winnersCount ?? 0;
           const isCurrent = ev.id === state.activeEventId;
 
           return (
@@ -206,7 +205,7 @@ export const EventsPage: React.FC = () => {
                       <Copy className="h-3.5 w-3.5" />
                       <span>Duplikasi</span>
                     </button>
-                    {!state.participants.some((p) => p.eventId === ev.id) && (
+                    {pCount === 0 && (
                       <button
                         type="button"
                         onClick={() => fillDemoData(ev.id)}

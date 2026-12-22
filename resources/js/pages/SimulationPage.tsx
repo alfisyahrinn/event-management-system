@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { router } from '@inertiajs/react';
 import { FlaskConical, MonitorPlay, Play, RefreshCw, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { usePimStore } from '../store/usePimStore.tsx';
@@ -12,19 +12,18 @@ export const SimulationPage: React.FC = () => {
     generateSimulationPool,
     resetSimulation,
   } = usePimStore();
-  const navigate = useNavigate();
 
   const [count, setCount] = useState(200);
   const [confirmReset, setConfirmReset] = useState(false);
 
   const isSim = state.activeDrawMode === 'SIMULATION';
 
-  const enterSimulation = () => {
-    setDrawMode('SIMULATION');
-    navigate('/lucky-draw/control');
+  const enterSimulation = async () => {
+    const res = await setDrawMode('SIMULATION');
+    if (res.ok) router.visit('/lucky-draw/control');
   };
 
-  const stageHref = `#/stage/${activeEvent.id}`;
+  const stageHref = `/stage/${activeEvent.id}`;
 
   return (
     <div className="space-y-6">

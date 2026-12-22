@@ -143,7 +143,7 @@ export function validateImportRows(
         unitKerja,
         cardNumber,
         category: rawCat as ParticipantCategory,
-        errors: [],
+        errors: [] as string[],
         status: 'DUPLICATE_EXISTING',
       };
     }
@@ -156,7 +156,7 @@ export function validateImportRows(
       unitKerja,
       cardNumber,
       category: rawCat as ParticipantCategory,
-      errors: [],
+      errors: [] as string[],
       status: 'VALID_NEW',
     };
   });

@@ -41,6 +41,7 @@ export const PrizesPage: React.FC = () => {
     quota: 1,
     imageUrl: '',
     listImageUrl: '',
+    imageFile: null as File | null,
     svgKey: 'gift' as Prize['svgKey'],
     cardTheme: 'ROYAL_BLUE' as Prize['cardTheme'],
     animationPreset: 'CINEMATIC' as Prize['animationPreset'],
@@ -59,7 +60,8 @@ export const PrizesPage: React.FC = () => {
       description: '',
       quota: 1,
       imageUrl: '',
-    listImageUrl: '',
+      listImageUrl: '',
+      imageFile: null,
       svgKey: 'gift',
       cardTheme: 'ROYAL_BLUE',
       animationPreset: 'CINEMATIC',
@@ -81,6 +83,7 @@ export const PrizesPage: React.FC = () => {
       quota: p.quota,
       imageUrl: p.imageUrl || '',
       listImageUrl: p.listImageUrl || '',
+      imageFile: null,
       svgKey: p.svgKey || 'gift',
       cardTheme: p.cardTheme,
       animationPreset: p.animationPreset,
@@ -100,13 +103,13 @@ export const PrizesPage: React.FC = () => {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setForm((prev) => ({ ...prev, imageUrl: reader.result as string, listImageUrl: '' }));
+        setForm((prev) => ({ ...prev, imageUrl: reader.result as string, listImageUrl: '', imageFile: file })); // data URL = preview only
       }
     };
     reader.readAsDataURL(file);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormErr('');
     if (!form.tierName.trim() || !form.productName.trim()) {
@@ -117,24 +120,17 @@ export const PrizesPage: React.FC = () => {
       setFormErr('Kuota minimal 1 pemenang.');
       return;
     }
-    if (editing) {
-      const res = updatePrize(editing.id, {
-        ...form,
-        imageUrl: form.imageUrl || undefined,
-        listImageUrl: form.listImageUrl || undefined,
-        boxStyle: form.boxStyle || undefined,
-      });
-      if (!res.ok) {
-        setFormErr(res.error || 'Gagal memperbarui hadiah.');
-        return;
-      }
-    } else {
-      addPrize({
-        ...form,
-        imageUrl: form.imageUrl || undefined,
-        listImageUrl: form.listImageUrl || undefined,
-        boxStyle: form.boxStyle || undefined,
-      });
+    const payload = {
+      ...form,
+      // a freshly picked file travels as a file; otherwise the stored path is kept (or cleared with null)
+      imageUrl: form.imageFile ? undefined : form.imageUrl || null,
+      listImageUrl: form.imageFile ? undefined : form.listImageUrl || null,
+      boxStyle: form.boxStyle || null,
+    };
+    const res = await (editing ? updatePrize(editing.id, payload) : addPrize(payload));
+    if (!res.ok) {
+      setFormErr(res.error || (editing ? 'Gagal memperbarui hadiah.' : 'Gagal menyimpan hadiah.'));
+      return;
     }
     setModalOpen(false);
   };
@@ -420,6 +416,7 @@ export const PrizesPage: React.FC = () => {
                       ...prev,
                       imageUrl: ph?.imageUrl ?? '',
                       listImageUrl: ph?.listImageUrl ?? '',
+                      imageFile: null,
                       productName: prev.productName.trim() || ph?.name || '',
                     }));
                   }}
@@ -449,7 +446,7 @@ export const PrizesPage: React.FC = () => {
                   {form.imageUrl && (
                     <button
                       type="button"
-                      onClick={() => setForm((prev) => ({ ...prev, imageUrl: '', listImageUrl: '' }))}
+                      onClick={() => setForm((prev) => ({ ...prev, imageUrl: '', listImageUrl: '', imageFile: null }))}
                       className="text-xs text-red-600 hover:underline"
                     >
                       Hapus gambar
@@ -508,10 +505,7 @@ export const PrizesPage: React.FC = () => {
         variant="danger"
         onCancel={() => setConfirmDel(null)}
         onConfirm={() => {
-          if (confirmDel) {
-            const res = deletePrize(confirmDel.id);
-            if (!res.ok) notify('Tidak dapat menghapus', res.error, 'error');
-          }
+          if (confirmDel) void deletePrize(confirmDel.id); // failure is toasted by the store
           setConfirmDel(null);
         }}
       />

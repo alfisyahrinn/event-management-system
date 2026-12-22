@@ -48,7 +48,7 @@ const longestNameEm = (winners: DrawResult[]) =>
 
 // Largest text size at which the fullest card and the longest name still fit
 function fitList(count: number, nameEm: number, bEm: number, w: number, h: number) {
-  const options = [];
+  const options: { cols: number; rows: number; stacked: boolean; font: number }[] = [];
   for (let cols = 1; cols <= Math.min(4, count); cols++) {
     const rows = Math.ceil(count / cols);
     const colW = (w - (cols - 1) * 18) / cols;

@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Events\DataChanged;
 use App\Events\StageChanged;
 use App\Models\StageState;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -21,8 +22,17 @@ final class Doorbell
         $this->safely(fn () => StageChanged::dispatch($state->event_id, $state->sequence));
     }
 
+    /** Screens that cannot hear the bell compare this counter instead (see the sequence endpoint). */
+    public static function dataVersion(int $eventId): int
+    {
+        return (int) Cache::get("pim:data-version:{$eventId}", 0);
+    }
+
     public function data(int $eventId, string $scope): void
     {
+        Cache::add("pim:data-version:{$eventId}", 0);
+        Cache::increment("pim:data-version:{$eventId}");
+
         $this->safely(fn () => DataChanged::dispatch($eventId, $scope));
     }
 

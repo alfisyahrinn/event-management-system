@@ -13,6 +13,7 @@ use App\Http\Requests\Live\StagePatchRequest;
 use App\Http\Resources\StageStateResource;
 use App\Models\Event;
 use App\Models\StageState;
+use App\Services\Doorbell;
 use App\Services\StageService;
 use App\Services\StageTokenService;
 use Illuminate\Http\JsonResponse;
@@ -72,6 +73,7 @@ final class StageController extends Controller
 
         return response()->json([
             'sequence' => $state?->sequence ?? 0,
+            'dataVersion' => Doorbell::dataVersion($event->id),
             'updatedAt' => $state?->updated_at?->getTimestampMs() ?? 0,
         ]);
     }

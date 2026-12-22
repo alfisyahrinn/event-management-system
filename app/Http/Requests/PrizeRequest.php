@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
 final class PrizeRequest extends FormRequest
 {
     // Only built-in photos or files this app stored itself, never an arbitrary URL.
-    private const IMAGE_PATH = ['nullable', 'string', 'max:1024', 'regex:#^/(prizes|storage/prizes)/[A-Za-z0-9._\-/]+$#'];
+    private const IMAGE_PATH = ['nullable', 'string', 'max:1024', 'regex:#^/(images|storage/prizes)/(?!.*\.\.)[A-Za-z0-9._\-/]+$#'];
 
     public function authorize(): bool
     {
