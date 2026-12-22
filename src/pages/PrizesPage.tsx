@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
+import { PRIZE_PHOTOS } from '../data/prizePhotos.ts';
 import { PrizeVisual } from '../components/PrizeVisual.tsx';
 import { usePimStore } from '../store/usePimStore.tsx';
 import type { Prize } from '../types/index.ts';
@@ -39,9 +40,12 @@ export const PrizesPage: React.FC = () => {
     description: '',
     quota: 1,
     imageUrl: '',
+    listImageUrl: '',
     svgKey: 'gift' as Prize['svgKey'],
     cardTheme: 'ROYAL_BLUE' as Prize['cardTheme'],
     animationPreset: 'CINEMATIC' as Prize['animationPreset'],
+    drawStyle: 'REEL' as NonNullable<Prize['drawStyle']>,
+    boxStyle: '' as Prize['boxStyle'] | '',
     isGrandPrize: false,
     active: true,
   });
@@ -55,9 +59,12 @@ export const PrizesPage: React.FC = () => {
       description: '',
       quota: 1,
       imageUrl: '',
+    listImageUrl: '',
       svgKey: 'gift',
       cardTheme: 'ROYAL_BLUE',
       animationPreset: 'CINEMATIC',
+      drawStyle: 'REEL',
+      boxStyle: '',
       isGrandPrize: false,
       active: true,
     });
@@ -73,9 +80,12 @@ export const PrizesPage: React.FC = () => {
       description: p.description,
       quota: p.quota,
       imageUrl: p.imageUrl || '',
+      listImageUrl: p.listImageUrl || '',
       svgKey: p.svgKey || 'gift',
       cardTheme: p.cardTheme,
       animationPreset: p.animationPreset,
+      drawStyle: p.drawStyle ?? 'REEL',
+      boxStyle: p.boxStyle ?? '',
       isGrandPrize: p.isGrandPrize,
       active: p.active,
     });
@@ -90,7 +100,7 @@ export const PrizesPage: React.FC = () => {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setForm((prev) => ({ ...prev, imageUrl: reader.result as string }));
+        setForm((prev) => ({ ...prev, imageUrl: reader.result as string, listImageUrl: '' }));
       }
     };
     reader.readAsDataURL(file);
@@ -111,6 +121,8 @@ export const PrizesPage: React.FC = () => {
       const res = updatePrize(editing.id, {
         ...form,
         imageUrl: form.imageUrl || undefined,
+        listImageUrl: form.listImageUrl || undefined,
+        boxStyle: form.boxStyle || undefined,
       });
       if (!res.ok) {
         setFormErr(res.error || 'Gagal memperbarui hadiah.');
@@ -120,6 +132,8 @@ export const PrizesPage: React.FC = () => {
       addPrize({
         ...form,
         imageUrl: form.imageUrl || undefined,
+        listImageUrl: form.listImageUrl || undefined,
+        boxStyle: form.boxStyle || undefined,
       });
     }
     setModalOpen(false);
@@ -170,7 +184,11 @@ export const PrizesPage: React.FC = () => {
               }`}
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#031B3A]">
-                <PrizeVisual prize={prize} className="h-full w-full" darkBg />
+                <PrizeVisual
+                  prize={{ ...prize, imageUrl: prize.listImageUrl || prize.imageUrl }}
+                  className="h-full w-full"
+                  darkBg
+                />
                 <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#031B3A]/90 to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
                   <div>
@@ -178,6 +196,7 @@ export const PrizesPage: React.FC = () => {
                       {prize.isGrandPrize && <Trophy className="h-3.5 w-3.5" />}
                       <span>
                         Urutan #{prize.order} · {prize.tierName}
+                        {prize.drawStyle === 'BOX_3D' && ' · Box 3D'}
                       </span>
                     </div>
                     <div className="text-lg font-bold leading-tight">{prize.productName}</div>
@@ -365,7 +384,54 @@ export const PrizesPage: React.FC = () => {
                 </div>
               </div>
               <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Gaya Animasi Undian</label>
+                <select
+                  value={form.drawStyle}
+                  onChange={(e) => setForm({ ...form, drawStyle: e.target.value as NonNullable<Prize['drawStyle']> })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0068AC] focus:outline-none"
+                >
+                  <option value="REEL">Default — Tiket Reel (cepat, ±6 detik)</option>
+                  <option value="BOX_3D">Box 3D — kotak misteri three.js (±17 detik)</option>
+                </select>
+              </div>
+              {form.drawStyle === 'BOX_3D' && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Warna Box</label>
+                  <select
+                    value={form.boxStyle}
+                    onChange={(e) => setForm({ ...form, boxStyle: e.target.value as Prize['boxStyle'] | '' })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0068AC] focus:outline-none"
+                  >
+                    <option value="">Otomatis (Biru PIM)</option>
+                    <option value="BLUE">Biru PIM + lakban emas — hadiah biasa</option>
+                    <option value="RED_GOLD">Merah + lakban emas — hadiah besar</option>
+                    <option value="BLACK_GOLD">Hitam + lakban emas — Grand Prize</option>
+                    <option value="KRAFT">Kardus cokelat + lakban kuning</option>
+                  </select>
+                </div>
+              )}
+              <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Gambar Hadiah (Opsional)</label>
+                <select
+                  value={PRIZE_PHOTOS.find((ph) => ph.imageUrl === form.imageUrl)?.imageUrl ?? ''}
+                  onChange={(e) => {
+                    const ph = PRIZE_PHOTOS.find((x) => x.imageUrl === e.target.value);
+                    setForm((prev) => ({
+                      ...prev,
+                      imageUrl: ph?.imageUrl ?? '',
+                      listImageUrl: ph?.listImageUrl ?? '',
+                      productName: prev.productName.trim() || ph?.name || '',
+                    }));
+                  }}
+                  className="mb-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0068AC] focus:outline-none"
+                >
+                  <option value="">— Pilih foto hadiah bawaan —</option>
+                  {PRIZE_PHOTOS.map((ph) => (
+                    <option key={ph.imageUrl} value={ph.imageUrl}>
+                      {ph.name}
+                    </option>
+                  ))}
+                </select>
                 <div className="flex items-center gap-3">
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
                     <Upload className="h-3.5 w-3.5" />
@@ -383,7 +449,7 @@ export const PrizesPage: React.FC = () => {
                   {form.imageUrl && (
                     <button
                       type="button"
-                      onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
+                      onClick={() => setForm((prev) => ({ ...prev, imageUrl: '', listImageUrl: '' }))}
                       className="text-xs text-red-600 hover:underline"
                     >
                       Hapus gambar

@@ -161,10 +161,15 @@ export interface Prize {
   description: string;
   quota: number;
   imageUrl?: string; // /src/assets/images/... or dataUrl uploaded by user
+  listImageUrl?: string; // optional light-background photo for the prize list page (falls back to imageUrl)
   svgKey?: 'watch' | 'tablet' | 'smartphone' | 'tv' | 'laptop' | 'motor' | 'car' | 'gift';
   order: number;
   cardTheme: 'ROYAL_BLUE' | 'SAPPHIRE' | 'GOLD_PRESTIGE';
   animationPreset: 'CLASSIC' | 'CINEMATIC' | 'GOLDEN_MOMENT';
+  // Lucky draw animation for this prize: ticket reel (default) or the three.js mystery box
+  drawStyle?: 'REEL' | 'BOX_3D';
+  // Box 3D colour; empty = PIM blue
+  boxStyle?: 'BLUE' | 'RED_GOLD' | 'BLACK_GOLD' | 'KRAFT';
   isGrandPrize: boolean;
   active: boolean;
   status: PrizeStatus;

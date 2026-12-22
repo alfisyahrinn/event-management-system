@@ -9,6 +9,7 @@ import {
   GoldPodiumSvg,
   GoldWavesSvg,
 } from './StageOrnaments.tsx';
+import { BoxDraw3D, CARD_SHOW_MS } from './BoxDraw3D.tsx';
 import { TicketReel } from './TicketReel.tsx';
 import { TicketSvgDefs } from './TicketSvg.tsx';
 import { WinnersRecap } from './WinnersRecap.tsx';
@@ -65,6 +66,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     () => prizes.find((p) => p.id === stageState.activePrizeId) || prizes[0],
     [prizes, stageState.activePrizeId],
   );
+  const isBox = activePrize?.drawStyle === 'BOX_3D';
 
   // Raw active winner (needed by TicketReel to land on exact CSPRNG winner)
   const activeWinner = useMemo(() => {
@@ -166,6 +168,25 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
 
   useEffect(() => () => window.clearTimeout(confirmTimerRef.current), []);
 
+  // Box 3D: the last winner of a prize keeps its card on screen (no switch to the recap list)
+  const boxHoldLast =
+    isBox &&
+    Boolean(activePrize) &&
+    results.filter(
+      (r) => r.prizeId === activePrize?.id && (r.status === 'PENDING' || r.status === 'CONFIRMED'),
+    ).length >= (activePrize?.quota || 1);
+
+  useEffect(() => {
+    if (!isBox || !popupResultId || boxHoldLast) return;
+    const t = window.setTimeout(() => setPopupResultId(null), CARD_SHOW_MS);
+    return () => window.clearTimeout(t);
+  }, [isBox, popupResultId, boxHoldLast]);
+
+  // A held card must not keep hiding its winner once the operator moves to another prize or view
+  useEffect(() => {
+    setPopupResultId(null);
+  }, [activePrize?.id, stageState.viewMode]);
+
   const fireConfetti = useCallback(() => {
     if (compact) return;
     const intensity = Math.max(0.25, event.settings.confettiIntensity / 100);
@@ -194,16 +215,18 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
   const handleReelLanded = useCallback(() => {
     if (activeWinner) {
       setLandedResultId(activeWinner.id);
+      // Box 3D shows the winner card itself (no popup), but the name still stays out of the list meanwhile
       setPopupResultId(activeWinner.id);
       onWinnerLanded?.(activeWinner);
     }
     fireConfetti();
-    if (enableAudio) {
+    if (enableAudio && !isBox) {
       audioManager.play(activePrize?.isGrandPrize ? 'grandPrize' : 'reveal', event.settings.audio);
     }
     // Winners are auto-confirmed via RFID attendance — no confirmation popup needed
   }, [
     activeWinner,
+    isBox,
     onWinnerLanded,
     fireConfetti,
     enableAudio,
@@ -239,6 +262,16 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
   void isWinnerRevealed;
 
   const isAllWinnersView = stageState.viewMode === 'ALL_WINNERS';
+
+  // All drawn and shown: hide the reel/box so the winners can be read and photographed
+  const drawFinished =
+    drawnCount >= quota &&
+    !isSpinPhase &&
+    !popupResultId &&
+    !(stageState.phase === 'REVEAL' && !isOldReveal && activeWinner && landedResultId !== activeWinner.id);
+  const showBoxLayer =
+    isBox && Boolean(activePrize) && !drawFinished &&
+    (stageState.viewMode === 'CARDS_READY' || stageState.viewMode === 'DRAWING');
 
   return (
     <div
@@ -380,6 +413,26 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
       )}
 
       {/* Top Header Strip */}
+      {/* Box 3D: full-screen transparent WebGL layer (above the stage background, below the heading) */}
+      {showBoxLayer && activePrize && (
+        <div className="pointer-events-none absolute inset-0 z-[15]">
+                <BoxDraw3D
+                  phase={isOldReveal ? 'IDLE' : stageState.phase}
+                  resultId={isOldReveal ? null : activeWinner?.id ?? null}
+                  winner={isOldReveal ? null : winnerTarget}
+                  prizeName={activePrize.productName}
+                  label={activePrize.productName}
+                  slotNumber={displaySlotNumber}
+                  boxStyle={activePrize.boxStyle}
+                  muted={!enableAudio || event.settings.audio.muted}
+                  volume={(event.settings.audio.masterVolume / 100) * (event.settings.audio.sfxVolume / 100)}
+                  holdCard={boxHoldLast}
+                  lowPower={compact}
+                  onLanded={handleReelLanded}
+                />
+        </div>
+      )}
+
       <header
         className={`relative z-20 flex items-center justify-between shrink-0 ${
           isAllWinnersView
@@ -649,12 +702,24 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
         {(stageState.viewMode === 'CARDS_READY' || stageState.viewMode === 'DRAWING') &&
           activePrize &&
           (() => {
-            // All drawn and shown: hide the reel so the winners can be read and photographed
-            const finished =
-              drawnCount >= quota &&
-              !isSpinPhase &&
-              !popupResultId &&
-              !(stageState.phase === 'REVEAL' && !isOldReveal && activeWinner && landedResultId !== activeWinner.id);
+            const finished = drawFinished;
+            // Box 3D: only the heading here; the box itself is a full-screen layer (see below the frame)
+            if (isBox && !finished) {
+              return (
+                <div className={`w-full h-full flex flex-col items-center justify-start ${compact ? 'pt-1' : 'pt-[2vh]'}`}>
+                  <DrawHeading
+                    prize={activePrize}
+                    title={
+                      popupResultId && activeWinner?.id === popupResultId
+                        ? `Selamat, Pemenang #${activeWinner.slotIndex + 1}!`
+                        : `Siapa Pemenang #${displaySlotNumber}?`
+                    }
+                    big={false}
+                    compact={compact}
+                  />
+                </div>
+              );
+            }
             return (
               <FitHeight>
                 <DrawHeading
@@ -669,24 +734,25 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                 />
                 {!finished && (
                   <div className={`w-full ${compact ? 'mb-1.5' : 'mb-3.5'}`}>
-              <TicketReel
-                candidates={rollingCandidates}
-                prizeName={activePrize.productName}
-                slotNumber={displaySlotNumber}
-                quota={quota}
-                phase={isOldReveal ? 'IDLE' : stageState.phase}
-                winnerTarget={isOldReveal ? null : winnerTarget}
-                isGrand={isGrand}
-                compact={compact}
-                reducedMotion={event.settings.reducedMotion}
-                audioSettings={event.settings.audio}
-                enableAudio={enableAudio}
-                stopDurationMs={stageState.stopDurationMs ?? 2800}
-                ticketPrefix={ticketPrefix}
-                onLanded={handleReelLanded}
-              />
+                <TicketReel
+                  candidates={rollingCandidates}
+                  prizeName={activePrize.productName}
+                  slotNumber={displaySlotNumber}
+                  quota={quota}
+                  phase={isOldReveal ? 'IDLE' : stageState.phase}
+                  winnerTarget={isOldReveal ? null : winnerTarget}
+                  isGrand={isGrand}
+                  compact={compact}
+                  reducedMotion={event.settings.reducedMotion}
+                  audioSettings={event.settings.audio}
+                  enableAudio={enableAudio}
+                  stopDurationMs={stageState.stopDurationMs ?? 2800}
+                  ticketPrefix={ticketPrefix}
+                  onLanded={handleReelLanded}
+                />
                   </div>
                 )}
+                {(!isBox || finished) && (
                 <WinnerList
                   quota={quota}
                   winners={prizeWinnersMap}
@@ -697,6 +763,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                   compact={compact}
                   onPick={onCardClick}
                 />
+                )}
               </FitHeight>
             );
           })()}
@@ -818,7 +885,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
       </div>
 
       {/* Winner popup: shown after the reel lands, before the name joins the list */}
-      {popupResultId && activeWinner?.id === popupResultId && activePrize && (
+      {!isBox && popupResultId && activeWinner?.id === popupResultId && activePrize && (
         <WinnerRevealPopup
           winner={activeWinner}
           tierName={activePrize.tierName}

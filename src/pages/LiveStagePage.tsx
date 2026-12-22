@@ -4,6 +4,7 @@ import { Maximize2, Minimize2, Volume2, VolumeX } from 'lucide-react';
 import { StageCanvas } from '../components/StageCanvas.tsx';
 import { usePimStore } from '../store/usePimStore.tsx';
 import { audioManager } from '../utils/audioManager.ts';
+import { sfx } from '../box3d/sound.js';
 
 export const LiveStagePage: React.FC = () => {
   const { eventId } = useParams<{ eventId?: string }>();
@@ -120,8 +121,12 @@ export const LiveStagePage: React.FC = () => {
     }
   };
 
+  // Audio permission belongs to this window (lost on reload), so track it locally, not in the synced stage state
+  const [audioOn, setAudioOn] = useState(false);
   const handleUnlockAudio = () => {
     audioManager.unlock();
+    sfx.unlock();
+    setAudioOn(true);
     updateStageState({ audioUnlocked: true }, 'Audio Panggung Aktif');
     audioManager.play('cardSelect', stageEvent.settings.audio);
   };
@@ -164,12 +169,12 @@ export const LiveStagePage: React.FC = () => {
 
       <div
         className={`fixed bottom-4 right-4 z-50 flex items-center gap-2 transition-opacity duration-300 ${
-          controlsVisible || !state.stageState.audioUnlocked
+          controlsVisible || !audioOn
             ? 'opacity-100'
             : 'opacity-0 pointer-events-none'
         }`}
       >
-        {!state.stageState.audioUnlocked && (
+        {!audioOn && (
           <button
             type="button"
             onClick={handleUnlockAudio}

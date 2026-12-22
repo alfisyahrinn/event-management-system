@@ -144,18 +144,24 @@ interface PimStoreContextValue {
 
 const PimStoreContext = createContext<PimStoreContextValue | null>(null);
 
+// A browser with no saved data starts from the demo seed. Date it at epoch so it can never look newer than the
+// real data on the server (otherwise a fresh browser profile overwrote everything with the seed).
+function seedState(): PimAppState {
+  return { ...buildInitialState(), lastSyncedAt: new Date(0).toISOString() };
+}
+
 function loadPersistedState(): PimAppState {
-  if (typeof window === 'undefined') return buildInitialState();
+  if (typeof window === 'undefined') return seedState();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return buildInitialState();
+    if (!raw) return seedState();
     const parsed = JSON.parse(raw) as PimAppState;
     if (!parsed || !parsed.events || parsed.events.length === 0) {
-      return buildInitialState();
+      return seedState();
     }
     return parsed;
   } catch {
-    return buildInitialState();
+    return seedState();
   }
 }
 
@@ -183,6 +189,8 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const hasMountedRef = useRef(false);
   const lastRemoteMarkerRef = useRef<string>('');
   const sseConnectedRef = useRef(false);
+  // No pushes until the first server read is done, so a stale local copy cannot overwrite newer server data
+  const serverCheckedRef = useRef(false);
   const drawLockRef = useRef(false);
 
   useEffect(() => {
@@ -248,7 +256,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         // ignore closed channel
       }
     }
-    pushStateToServer(state);
+    if (serverCheckedRef.current) pushStateToServer(state);
   }, [state, pushStateToServer]);
 
   // Listen for cross-tab, cross-iframe, and cross-device realtime updates (SSE + HTTP fallback + BroadcastChannel + storage)
@@ -296,6 +304,13 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
 
     const syncFromServer = async (allowSeed: boolean) => {
+      try {
+        await syncFromServerOnce(allowSeed);
+      } finally {
+        serverCheckedRef.current = true;
+      }
+    };
+    const syncFromServerOnce = async (allowSeed: boolean) => {
       try {
         const res = await fetch('/api/sync/state', { cache: 'no-store' });
         if (!res.ok) return;

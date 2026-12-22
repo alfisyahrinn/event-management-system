@@ -18,6 +18,8 @@ import { PrizeVisual } from '../components/PrizeVisual.tsx';
 import { StageCanvas } from '../components/StageCanvas.tsx';
 import { usePimStore } from '../store/usePimStore.tsx';
 import type { DrawResult, StageViewMode } from '../types/index.ts';
+import { BOX_STORY_MS } from '../box3d/storyMs.ts';
+import { CARD_SHOW_MS } from '../components/BoxDraw3D.tsx';
 import { audioManager } from '../utils/audioManager.ts';
 
 type DraftSceneMode = 'PRIZE_SHOWCASE' | 'CARDS_READY' | 'ALL_WINNERS';
@@ -164,12 +166,14 @@ export const ControlCenterPage: React.FC = () => {
         busyRef.current = false;
       };
       if (autoRef.current) {
-        timersRef.current.push(window.setTimeout(release, AUTO_POPUP_MS + 300));
+        // Box 3D keeps the winner card up for 7 s before the next draw may start
+        const holdMs = activePrize?.drawStyle === 'BOX_3D' ? CARD_SHOW_MS : AUTO_POPUP_MS;
+        timersRef.current.push(window.setTimeout(release, holdMs + 300));
       } else {
         release();
       }
     },
-    [revealSlotOnStage, notify],
+    [revealSlotOnStage, notify, activePrize?.drawStyle],
   );
 
   const runSingleCardDraw = useCallback(
@@ -217,7 +221,8 @@ export const ControlCenterPage: React.FC = () => {
       const s = activeEvent.settings;
       const selectionMs = s.reducedMotion ? 100 : 420;
       const suspenseMs = s.reducedMotion ? 220 : Math.max(1200, Math.min(2600, s.suspenseSeconds * 1000));
-      const stopDurationMs = s.reducedMotion ? 0 : 2800;
+      // The 3D box story is long, so the settle fallback below must wait for it to finish
+      const stopDurationMs = activePrize.drawStyle === 'BOX_3D' ? BOX_STORY_MS : s.reducedMotion ? 0 : 2800;
 
       // Phase 1: Launch spin (sync draft scene to CARDS_READY so preview matches live draw)
       setDraftViewMode('CARDS_READY');
