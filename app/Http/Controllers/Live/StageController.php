@@ -10,7 +10,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Live\HeartbeatRequest;
 use App\Http\Requests\Live\StageCommandRequest;
 use App\Http\Requests\Live\StagePatchRequest;
+use App\Http\Resources\DrawResultResource;
+use App\Http\Resources\PrizeResource;
 use App\Http\Resources\StageStateResource;
+use App\Models\DrawResult;
 use App\Models\Event;
 use App\Models\StageState;
 use App\Services\Doorbell;
@@ -64,6 +67,20 @@ final class StageController extends Controller
         $this->tokens->heartbeat($event, $request->validated('tab_id'), $request->validated('label'));
 
         return response()->json(['ok' => true]);
+    }
+
+    /** The small part of the data that changes on every stage command, so screens need not reload everything. */
+    public function state(Request $request, Event $event): JsonResponse
+    {
+        $state = $this->stage->ensureFor($event);
+        $results = DrawResult::query()->where('event_id', $event->id)->orderBy('draw_order')->get();
+
+        return response()->json([
+            'stageState' => (new StageStateResource($state))->resolve($request),
+            'drawResults' => DrawResultResource::collection($results->where('mode', DrawMode::Official)->values())->resolve($request),
+            'simulationResults' => DrawResultResource::collection($results->where('mode', DrawMode::Simulation)->values())->resolve($request),
+            'prizes' => PrizeResource::collection($event->prizes()->get())->resolve($request),
+        ]);
     }
 
     /** Cheap "did anything change?" check for screens that fall back to polling. */

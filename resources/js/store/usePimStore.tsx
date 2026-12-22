@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
+import { useConnectionStatus, useEchoPublic } from '@laravel/echo-react';
 import type {
   AttendanceRecord,
   ConnectedStage,
@@ -669,7 +670,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   // ---- keep every screen in step -----------------------------------------------------------------------------------
-  useLiveSync(eventId, state, refresh, Boolean(pim));
+  useLiveSync(eventId, state, refresh, patch, Boolean(pim));
 
   const value: PimStoreContextValue = {
     state,
@@ -746,26 +747,75 @@ export function useStageToken(): void {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Realtime: a WebSocket "doorbell" when available, plus a light poll that also works without it.
+// Realtime. The server rings a "doorbell" over WebSocket (Reverb) with no data in it; the screen then asks for the data.
+// A light poll runs as well, so everything keeps working when the WebSocket server is not running.
 
-function useLiveSync(eventId: string, state: PimSnapshot, refresh: () => void, enabled: boolean): void {
+interface StagePart {
+  stageState: StageState;
+  drawResults: DrawResult[];
+  simulationResults: DrawResult[];
+  prizes: Prize[];
+}
+
+function useLiveSync(
+  eventId: string,
+  state: PimSnapshot,
+  refresh: () => void,
+  patch: (change: (s: PimSnapshot) => PimSnapshot) => void,
+  enabled: boolean,
+): void {
   const known = useRef({ sequence: state.stageState.sequence, dataVersion: state.dataVersion ?? 0 });
   known.current = { sequence: state.stageState.sequence, dataVersion: state.dataVersion ?? 0 };
 
+  const wsStatus = useConnectionStatus();
+  const connected = wsStatus === 'connected';
+
+  /** Stage commands only change a small part of the data, so only that part is fetched. */
+  const syncStage = useCallback(async () => {
+    const result = await api<StagePart>('GET', `/live/events/${eventId}/stage-state`);
+    if (failed(result)) return;
+    const { stageState, drawResults, simulationResults, prizes } = result.data;
+    patch((s) =>
+      s.stageState.sequence > stageState.sequence
+        ? s
+        : { ...s, stageState, drawResults, simulationResults, prizes, activeDrawMode: stageState.mode },
+    );
+  }, [eventId, patch]);
+
+  // Several rings in a row (a draw sends a few) become one reload.
+  const reloadTimer = useRef<number>(0);
+  const reloadSoon = useCallback(() => {
+    window.clearTimeout(reloadTimer.current);
+    reloadTimer.current = window.setTimeout(refresh, 120);
+  }, [refresh]);
+  useEffect(() => () => window.clearTimeout(reloadTimer.current), []);
+
+  const live = enabled && eventId !== PLACEHOLDER_EVENT.id;
+  const channelEvent = live ? eventId : '0';
+
+  useEchoPublic<{ sequence: number }>(`stage.${channelEvent}`, '.stage.changed', (e) => {
+    if (live && e.sequence > known.current.sequence) void syncStage();
+  });
+  useEchoPublic(`data.${channelEvent}`, '.data.changed', () => {
+    if (live) reloadSoon();
+  });
+
   useEffect(() => {
-    if (!enabled || eventId === PLACEHOLDER_EVENT.id) return undefined;
+    if (!live) return undefined;
 
     let stopped = false;
     const check = async () => {
       const result = await api<{ sequence: number; dataVersion: number }>('GET', `/live/events/${eventId}/sequence`);
-      if (stopped || !result.ok) return;
-      if (result.data.sequence !== known.current.sequence || result.data.dataVersion !== known.current.dataVersion) refresh();
+      if (stopped || failed(result)) return;
+      if (result.data.dataVersion !== known.current.dataVersion) reloadSoon();
+      else if (result.data.sequence !== known.current.sequence) void syncStage();
     };
 
-    const timer = window.setInterval(check, 1200);
+    // Fast poll without WebSocket; with it the poll is only a safety net.
+    const timer = window.setInterval(check, connected ? 8000 : 1000);
     return () => {
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [enabled, eventId, refresh]);
+  }, [live, eventId, connected, reloadSoon, syncStage]);
 }

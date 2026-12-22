@@ -3,6 +3,11 @@ import type { ReactNode } from 'react';
 import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
 import { AdminLayout } from './components/AdminLayout.tsx';
 import { PimStoreProvider } from './store/usePimStore.tsx';
+import { configureEcho } from '@laravel/echo-react';
+
+configureEcho({
+    broadcaster: 'reverb',
+});
 
 // Pages export a named component (`export const DashboardPage`), kept as it was before the move to Inertia.
 type PageModule = Record<string, ResolvedComponent>;
