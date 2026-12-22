@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\StageToken;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The plain token is never stored. It is only present right after creation, when passed to the constructor.
  *
- * @mixin \App\Models\StageToken
+ * @mixin StageToken
  */
 final class StageTokenResource extends JsonResource
 {

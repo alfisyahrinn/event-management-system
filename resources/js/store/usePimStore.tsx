@@ -23,6 +23,7 @@ import type {
 } from '../types/index.ts';
 import { NO_PERMISSIONS } from '../types/index.ts';
 import { DEFAULT_EVENT_SETTINGS } from '../data/constants.ts';
+import { sfx } from '../box3d/sound.js';
 import { api, authHeaders, failed, rememberStageToken, snakeKeys } from '../lib/http.ts';
 import type { ToastItem } from '../components/ToastHost.tsx';
 import { ToastHost } from '../components/ToastHost.tsx';
@@ -78,6 +79,7 @@ interface PageProps {
   pim: PimSnapshot | null;
   flash: { toast: ToastPayload | null; stageToken?: StageDeviceToken | null };
   eventId?: string;
+  boxSounds?: string[];
   [key: string]: unknown;
 }
 
@@ -273,6 +275,10 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const toast = flash?.toast;
     if (toast) notify(toast.title, toast.message ?? undefined, toast.tone);
   }, [flash?.toast, notify]);
+
+  // Which recorded sound files the server has (the rest are synthesized)
+  const boxSounds = page.props.boxSounds;
+  useEffect(() => sfx.setAvailable(boxSounds ?? []), [boxSounds]);
 
   // ---- data from the server ---------------------------------------------------------------------------------------
   useEffect(() => {

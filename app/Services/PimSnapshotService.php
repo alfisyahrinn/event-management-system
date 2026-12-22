@@ -25,6 +25,7 @@ use App\Models\Participant;
 use App\Models\StageToken;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
 
@@ -148,7 +149,7 @@ final class PimSnapshotService
             ->get();
     }
 
-    private function tokenCollection(Event $event): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    private function tokenCollection(Event $event): AnonymousResourceCollection
     {
         return StageTokenResource::collection(
             StageToken::query()->where('event_id', $event->id)->orderByDesc('id')->get(),
@@ -156,7 +157,7 @@ final class PimSnapshotService
     }
 
     /**
-     * @param  \Illuminate\Http\Resources\Json\AnonymousResourceCollection<JsonResource>  $collection
+     * @param  AnonymousResourceCollection<JsonResource>  $collection
      * @return list<array<string, mixed>>
      */
     private function resolve($collection, Request $request): array

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\Participant;
 use App\Models\StageToken;
@@ -30,7 +31,7 @@ class DisplayAccessTest extends TestCase
 
     public function test_logged_in_user_is_allowed(): void
     {
-        $this->signIn(\App\Enums\UserRole::Viewer);
+        $this->signIn(UserRole::Viewer);
         $event = $this->activeEvent();
 
         foreach (self::PAGES as $page) {

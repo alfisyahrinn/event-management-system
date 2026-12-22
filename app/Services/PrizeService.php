@@ -82,6 +82,7 @@ final class PrizeService
     public function duplicate(Prize $prize): Prize
     {
         $prize->loadMissing('event');
+
         return DB::transaction(function () use ($prize): Prize {
             $copy = $prize->replicate();
             $copy->tier_name = "{$prize->tier_name} (Salinan)";

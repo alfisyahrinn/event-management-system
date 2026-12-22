@@ -424,7 +424,9 @@ export function createBoxScene(container, { onCount = () => {}, onLanded = () =>
     acc += clock.getDelta();
     const calm = lowPower || (state !== 'playing' && tweens.size === 0);
     if (calm && acc < 1 / 30) return;
-    const dt = Math.min(acc, 0.05), t = clock.elapsedTime;
+    // The story must last the same wall-clock time on a slow screen (the stage is settled by a timer on the server
+    // side), so a frame may advance it by up to 0.25 s; below 4 fps it would start to lag.
+    const dt = Math.min(acc, 0.25), t = clock.elapsedTime;
     acc = 0;
     for (const tw of tweens) { tw.t += dt * 1000; const k = Math.min(1, tw.t / tw.ms); tw.fn(tw.e(k)); if (k >= 1) { tweens.delete(tw); tw.res(); } }
     updateRain(dt, t);

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\AttendanceRecord;
+use App\Models\Event;
 use App\Models\Participant;
 use App\Services\AttendanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -67,7 +68,7 @@ class AttendanceTest extends TestCase
     {
         $this->signIn(UserRole::OperatorAttendance);
         $event = $this->activeEvent();
-        $other = \App\Models\Event::factory()->create();
+        $other = Event::factory()->create();
         Participant::factory()->create(['event_id' => $other->id, 'card_number' => '333']);
 
         $this->assertSame('Kartu 999 tidak terdaftar pada acara aktif.', $this->scan($event->id, '999')->json('message'));

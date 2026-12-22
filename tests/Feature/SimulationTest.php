@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\DrawMode;
+use App\Enums\UserRole;
 use App\Models\DrawResult;
 use App\Models\Participant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,7 +77,7 @@ class SimulationTest extends TestCase
     public function test_simulation_needs_run_draw_permission(): void
     {
         $event = $this->activeEvent();
-        $this->signIn(\App\Enums\UserRole::Viewer);
+        $this->signIn(UserRole::Viewer);
 
         $this->postJson("/live/events/{$event->id}/simulation/generate", ['count' => 50])->assertForbidden();
     }

@@ -8,6 +8,7 @@ use App\Enums\ActivityCategory;
 use App\Models\Event;
 use App\Models\StageHeartbeat;
 use App\Models\StageToken;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -75,7 +76,7 @@ final class StageTokenService
         StageHeartbeat::query()->where('last_seen_at', '<', now()->subSeconds(self::HEARTBEAT_TTL_SECONDS * 4))->delete();
     }
 
-    /** @return \Illuminate\Support\Collection<int, StageHeartbeat> */
+    /** @return Collection<int, StageHeartbeat> */
     public function connected(Event $event)
     {
         return StageHeartbeat::query()

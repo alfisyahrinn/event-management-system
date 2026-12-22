@@ -50,11 +50,13 @@ function brass(freq, dur, { at = 0, peak = 0.12 } = {}) {
 const FILES = ['drumroll', 'countdown', 'riser', 'rip', 'reveal', 'applause', 'whoosh'];
 const buffers = {};
 let filesRequested = false;
+// File names that really exist in public/sounds/box (the server tells us), so no request ends in a 404.
+let available = [];
 function loadFiles() {
   if (filesRequested) return;
   filesRequested = true;
   const c = ac();
-  for (const name of FILES) {
+  for (const name of FILES.filter((n) => available.includes(n))) {
     fetch(`/sounds/box/${name}.mp3`)
       .then((r) => (r.ok && (r.headers.get('content-type') || '').startsWith('audio') ? r.arrayBuffer() : null))
       .then((ab) => ab && c.decodeAudioData(ab))
@@ -86,6 +88,8 @@ export const sfx = {
   setVolume(v) { volume = Math.max(0, Math.min(1, Number(v) || 0)); if (outGain) outGain.gain.value = 2.2 * volume; },
   toggleMute() { muted = !muted; return muted; },
   setMuted(v) { muted = Boolean(v); },
+  /** @param {string[]} names file names without extension, e.g. ['reveal'] */
+  setAvailable(names) { available = Array.isArray(names) ? names : []; },
   whoosh() { if (playFile('whoosh')) return; noiseHit({ type: 'bandpass', f0: 300, f1: 2400, q: 0.8, peak: 0.3, a: 0.3, dur: 0.8 }); },
   rattle() { for (let i = 0; i < 9; i++) noiseHit({ type: 'lowpass', f0: 700, q: 2, peak: 0.35, dur: 0.06, at: i * 0.08 }); },
   tick() { noiseHit({ type: 'bandpass', f0: 2600, q: 1.5, peak: 0.3, a: 0.002, dur: 0.04 }); },

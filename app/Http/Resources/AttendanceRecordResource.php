@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\AttendanceRecord;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Needs the `participant` relation loaded (the snapshot always does).
  *
- * @mixin \App\Models\AttendanceRecord
+ * @mixin AttendanceRecord
  */
 final class AttendanceRecordResource extends JsonResource
 {

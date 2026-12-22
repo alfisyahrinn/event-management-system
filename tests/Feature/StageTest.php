@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\StageHeartbeat;
 use App\Models\StageState;
 use App\Services\StageTokenService;
@@ -136,7 +137,7 @@ class StageTest extends TestCase
         $event = $this->activeEvent();
         $this->postJson("/live/events/{$event->id}/stage", ['paused' => true])->assertUnauthorized();
 
-        $this->signIn(\App\Enums\UserRole::Viewer);
+        $this->signIn(UserRole::Viewer);
         $this->postJson("/live/events/{$event->id}/stage", ['paused' => true])->assertForbidden();
     }
 }

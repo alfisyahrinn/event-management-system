@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Enums\Permission;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\StageTokenService;

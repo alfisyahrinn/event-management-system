@@ -37,6 +37,11 @@ final class HandleInertiaRequests extends Middleware
                 'stageToken' => $request->session()->get('stageToken'), // plain device token, shown once
             ],
             'pim' => fn (): ?array => $this->snapshot($request),
+            // Recorded sound files dropped into public/sounds/box (optional); the screens use them instead of synthesized sounds.
+            'boxSounds' => fn (): array => array_map(
+                fn (string $file): string => pathinfo($file, PATHINFO_FILENAME),
+                glob(public_path('sounds/box/*.mp3')) ?: [],
+            ),
             // Local convenience only: pre-fills the login form. Never sent in production.
             'demoLogin' => fn (): ?array => app()->isLocal() ? ['username' => 'superadmin', 'password' => config('pim.demo_password')] : null,
         ];

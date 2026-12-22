@@ -19,9 +19,9 @@ Nilai izin per peran = tabel `ROLE_PERMISSIONS` di `resources/js/types/index.ts`
 - Pemenang yang sedang berputar (`pendingWinnerResultId`) TIDAK ikut dihitung (agar tidak bocor sebelum reveal).
 
 ## 3. Acara
-- Tambah, edit, duplikat (salin pengaturan + hadiah, status DRAFT, nama "(Salinan)"), jadikan aktif (hanya satu aktif;
+- Tambah, edit, duplikat (salin pengaturan + hadiah, status DRAFT, nama "(Salinan)"), jadikan aktif (hanya satu aktif, dijaga database;
   stage state direset ke hadiah pertama), kunci/buka kunci (configLocked), arsipkan (tidak untuk acara aktif),
-  isi data dummy (300 peserta + 5 hadiah door prize bila belum ada peserta).
+  isi data dummy (120 peserta, 70% sudah hadir + catatan absensinya, dan 5 door prize bila acara belum punya hadiah).
 - Acara baru mendapat hadiah standar (`createDefaultPrizes`) dan `DEFAULT_EVENT_SETTINGS`.
 
 ## 4. Peserta

@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\DrawMode;
 use App\Enums\DrawResultStatus;
 use App\Enums\PrizeStatus;
+use App\Enums\UserRole;
 use App\Models\DrawResult;
 use App\Models\Participant;
 use App\Models\StageState;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -130,7 +132,7 @@ class DrawTest extends TestCase
         ];
 
         // same slot, other person
-        $this->expectException(\Illuminate\Database\UniqueConstraintViolationException::class);
+        $this->expectException(UniqueConstraintViolationException::class);
         DB::table('draw_results')->insert($row($existing->participant_id === $a->id ? $b->id : $a->id, 0));
     }
 
@@ -143,7 +145,7 @@ class DrawTest extends TestCase
         $this->draw($event->id, $prize->id, 0)->assertOk();
         $existing = DrawResult::first();
 
-        $this->expectException(\Illuminate\Database\UniqueConstraintViolationException::class);
+        $this->expectException(UniqueConstraintViolationException::class);
         DB::table('draw_results')->insert([
             ...collect($existing->getAttributes())->except(['id', 'active_slot_key', 'active_participant_key'])->all(),
             'slot_index' => 3, // free slot, same person
@@ -172,7 +174,7 @@ class DrawTest extends TestCase
 
         $this->postJson("/live/events/{$event->id}/draws", ['prize_id' => $prize->id, 'slot_index' => 0])->assertUnauthorized();
 
-        $this->signIn(\App\Enums\UserRole::OperatorAttendance);
+        $this->signIn(UserRole::OperatorAttendance);
         $this->postJson("/live/events/{$event->id}/draws", ['prize_id' => $prize->id, 'slot_index' => 0])->assertForbidden();
     }
 }

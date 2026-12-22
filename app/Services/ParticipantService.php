@@ -80,6 +80,7 @@ final class ParticipantService
     public function toggleActive(Participant $participant): Participant
     {
         $participant->loadMissing('event');
+
         return DB::transaction(function () use ($participant): Participant {
             $wasActive = $participant->is_active;
             $participant->update(['is_active' => ! $wasActive]);

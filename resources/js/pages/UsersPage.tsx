@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyRound, Plus, Power, ShieldOff, X } from 'lucide-react';
+import { Copy, KeyRound, Plus, Power, ShieldOff, X } from 'lucide-react';
 import { usePimStore } from '../store/usePimStore.tsx';
 import { ROLE_LABELS, type UserRole } from '../types/index.ts';
 
@@ -12,6 +12,7 @@ export const UsersPage: React.FC = () => {
     toggleUserActive,
     createStageToken,
     revokeStageToken,
+    activeEvent,
     notify,
   } = usePimStore();
 
@@ -24,6 +25,8 @@ export const UsersPage: React.FC = () => {
     unit: 'SDM & Umum',
   });
   const [tokenLabel, setTokenLabel] = useState('');
+  // The plain token exists only in this answer (the server keeps just a hash), so it is shown once.
+  const [freshToken, setFreshToken] = useState<string | null>(null);
 
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,10 +37,18 @@ export const UsersPage: React.FC = () => {
     setForm({ name: '', username: '', email: '', role: 'SUPER_ADMIN', unit: 'SDM & Umum' });
   };
 
-  const handleAddToken = () => {
-    createStageToken(tokenLabel || 'Layar Panggung Baru');
+  const handleAddToken = async () => {
+    const created = await createStageToken(tokenLabel || 'Layar Panggung Baru');
+    if (created?.token) setFreshToken(created.token);
     setTokenLabel('');
   };
+
+  const copy = (text: string) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    notify('Tautan disalin', undefined, 'success');
+  };
+  const stageLink = freshToken ? `${window.location.origin}/stage/${activeEvent.id}?token=${freshToken}` : '';
+  const attendanceLink = freshToken ? `${window.location.origin}/attendance-display/${activeEvent.id}?token=${freshToken}` : '';
 
   return (
     <div className="space-y-6">
@@ -157,6 +168,27 @@ export const UsersPage: React.FC = () => {
             </div>
           )}
         </div>
+
+        {freshToken && (
+          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900" role="status">
+            <div className="font-semibold">Catat tautan ini sekarang. Token tidak akan ditampilkan lagi.</div>
+            {[
+              ['Live Stage', stageLink],
+              ['Monitor Absensi', attendanceLink],
+            ].map(([label, link]) => (
+              <div key={label} className="mt-2 flex items-center gap-2">
+                <span className="w-28 shrink-0 font-medium">{label}</span>
+                <input readOnly value={link} className="min-w-0 flex-1 rounded border border-amber-200 bg-white px-2 py-1 font-mono text-[11px]" />
+                <button type="button" onClick={() => copy(link)} className="rounded bg-[#004B87] p-1.5 text-white hover:bg-[#003968]" aria-label={`Salin tautan ${label}`}>
+                  <Copy className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+            <button type="button" onClick={() => setFreshToken(null)} className="mt-2 text-[11px] font-medium underline">
+              Sudah dicatat, sembunyikan
+            </button>
+          </div>
+        )}
 
         <div className="divide-y divide-slate-100 border-t border-slate-100">
           {state.stageTokens.map((t) => (

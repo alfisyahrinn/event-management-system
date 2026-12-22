@@ -52,7 +52,7 @@ final class WinnerService
     {
         return $this->withdraw($result, DrawResultStatus::Disqualified, $reason, $by,
             'Gugurkan Pemenang',
-            "digugurkan pada slot #%d %s. Alasan: %s",
+            'digugurkan pada slot #%d %s. Alasan: %s',
             'Slot #%d Gugur — Siap Undi Ulang');
     }
 

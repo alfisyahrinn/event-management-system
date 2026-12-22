@@ -8,6 +8,7 @@ use App\Models\Participant;
 use App\Models\Prize;
 use App\Models\User;
 use App\Services\StageService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -34,8 +35,8 @@ abstract class TestCase extends BaseTestCase
         return Prize::factory()->create(['event_id' => $event->id, 'quota' => $quota, ...$attributes]);
     }
 
-    /** @return \Illuminate\Database\Eloquent\Collection<int, Participant> */
-    protected function attendees(Event $event, int $count): \Illuminate\Database\Eloquent\Collection
+    /** @return Collection<int, Participant> */
+    protected function attendees(Event $event, int $count): Collection
     {
         return Participant::factory()->count($count)->attended()->create(['event_id' => $event->id]);
     }

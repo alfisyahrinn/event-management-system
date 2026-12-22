@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Participant;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Card numbers are only sent when the request is marked with `pim.show_card_numbers` (admins).
  * Public screens never receive them.
  *
- * @mixin \App\Models\Participant
+ * @mixin Participant
  */
 final class ParticipantResource extends JsonResource
 {

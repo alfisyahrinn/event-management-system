@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Event;
 use App\Support\EventSettings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\Event */
+/** @mixin Event */
 final class EventResource extends JsonResource
 {
     /** @return array<string, mixed> */
