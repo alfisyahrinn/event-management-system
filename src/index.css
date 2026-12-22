@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pim-navy: #031B3A;
+  --color-pim-corporate: #004B87;
+  --color-pim-blue: #0068AC;
+  --color-pim-electric: #0099E5;
+  --color-pim-yellow: #FFCC00;
+  --color-pim-gold: #F7B928;
+  --color-pim-softgold: #FFE394;
+  --color-pim-bg: #F3F7FC;
+  --color-pim-ink: #102A43;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-stage: "Sora", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+  body {
+    background-color: var(--color-pim-bg);
+    color: var(--color-pim-ink);
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3D Mystery Card Transform Utilities */
+.perspective-1600 {
+  perspective: 1600px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Cinematic LED Stage Keyframes */
+@keyframes pim-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes pim-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes pim-suspense-shake {
+  0%, 100% { transform: translateX(0) rotateZ(0deg); }
+  20% { transform: translateX(-4px) rotateZ(-1deg); }
+  40% { transform: translateX(4px) rotateZ(1deg); }
+  60% { transform: translateX(-5px) rotateZ(-1.3deg); }
+  80% { transform: translateX(5px) rotateZ(1.3deg); }
+}
+
+@keyframes pim-beam-sway {
+  0%, 100% { opacity: 0.2; transform: rotate(-9deg) scaleX(1); }
+  50% { opacity: 0.42; transform: rotate(9deg) scaleX(1.12); }
+}
+
+@keyframes pim-aura-spin {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.08); }
+  100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); }
+}
+
+@keyframes pim-gold-glow {
+  0%, 100% { box-shadow: 0 0 28px rgba(247, 185, 40, 0.35), 0 18px 48px rgba(0, 0, 0, 0.55); }
+  50% { box-shadow: 0 0 60px rgba(255, 204, 0, 0.72), 0 22px 62px rgba(0, 0, 0, 0.68); }
+}
+
+@keyframes pim-dust-drift {
+  0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.7; }
+  100% { transform: translateY(-130px) translateX(28px) scale(1.15); opacity: 0; }
+}
+
+@keyframes pim-scanline {
+  0% { transform: translateY(-120%); opacity: 0; }
+  15% { opacity: 0.85; }
+  85% { opacity: 0.85; }
+  100% { transform: translateY(520%); opacity: 0; }
+}
+
+@keyframes pim-pulse-ring {
+  0% { transform: scale(0.88); opacity: 0.75; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+@keyframes pim-countdown-pop {
+  0% { transform: scale(0.65); opacity: 0.4; }
+  45% { transform: scale(1.14); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pim-led-chase {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes pim-card-enter {
+  0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pim-sweep-line {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.animate-pim-float {
+  animation: pim-float 4.8s ease-in-out infinite;
+}
+
+.animate-pim-shimmer {
+  animation: pim-shimmer 4s ease-in-out infinite;
+}
+
+.animate-pim-suspense {
+  animation: pim-suspense-shake 0.22s ease-in-out infinite;
+}
+
+.animate-pim-beam {
+  animation: pim-beam-sway 8.5s ease-in-out infinite;
+}
+
+.animate-pim-aura {
+  animation: pim-aura-spin 22s linear infinite;
+}
+
+.animate-pim-gold-glow {
+  animation: pim-gold-glow 2.2s ease-in-out infinite;
+}
+
+.animate-pim-dust {
+  animation: pim-dust-drift var(--dust-duration, 7s) linear infinite;
+}
+
+.animate-pim-scanline {
+  animation: pim-scanline 1.6s linear infinite;
+}
+
+.animate-pim-pulse-ring {
+  animation: pim-pulse-ring 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-pim-pop {
+  animation: pim-countdown-pop 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-pim-led-chase {
+  animation: pim-led-chase 0.9s ease-in-out infinite;
+}
+
+.animate-pim-card-enter {
+  animation: pim-card-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pim-sweep {
+  animation: pim-sweep-line 2.6s ease-in-out infinite;
+}
+
+/* Ticket Reel & Confirmation Overlay */
+@keyframes pim-ticket-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.62) rotateX(45deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes pim-ticket-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pim-needle-glow {
+  from {
+    box-shadow: 0 0 14px #FFDA55;
+  }
+  to {
+    box-shadow: 0 0 28px #FFDA55, 0 0 54px rgba(255, 218, 85, 0.8);
+  }
+}
+
+@keyframes pim-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.65);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) rotate(40deg);
+  }
+}
+
+@keyframes pim-btn-shine {
+  0% {
+    left: -60%;
+  }
+  60%, 100% {
+    left: 130%;
+  }
+}
+
+@keyframes pim-btn-beat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes pim-ticket-win-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 14px rgba(255, 218, 85, 0.8)) drop-shadow(0 0 38px rgba(255, 218, 85, 0.4));
+  }
+  50% {
+    filter: drop-shadow(0 0 26px rgba(255, 218, 85, 1)) drop-shadow(0 0 68px rgba(255, 218, 85, 0.72));
+  }
+}
+
+.animate-pim-ticket-reveal {
+  animation: pim-ticket-reveal 0.72s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+.animate-pim-ticket-rise {
+  animation: pim-ticket-rise 0.55s ease both;
+}
+
+.animate-pim-needle {
+  animation: pim-needle-glow 0.35s ease-in-out infinite alternate;
+}
+
+.animate-pim-twinkle {
+  animation: pim-twinkle 1.6s ease-in-out infinite;
+}
+
+.animate-pim-btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -60%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0));
+  animation: pim-btn-shine 2.6s ease-in-out infinite;
+}
+
+.animate-pim-beat {
+  animation: pim-btn-beat 0.65s ease-in-out infinite;
+}
+
+.animate-pim-ticket-win {
+  animation: pim-ticket-win-pulse 0.95s ease-in-out infinite;
+}
+
+.pim-ticket {
+  container-type: inline-size;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pim-float,
+  .animate-pim-shimmer,
+  .animate-pim-suspense,
+  .animate-pim-beam,
+  .animate-pim-aura,
+  .animate-pim-gold-glow,
+  .animate-pim-dust,
+  .animate-pim-scanline,
+  .animate-pim-pulse-ring,
+  .animate-pim-pop,
+  .animate-pim-led-chase,
+  .animate-pim-card-enter,
+  .animate-pim-sweep,
+  .animate-pim-ticket-reveal,
+  .animate-pim-ticket-rise,
+  .animate-pim-needle,
+  .animate-pim-twinkle,
+  .animate-pim-btn-shine::after,
+  .animate-pim-beat,
+  .animate-pim-ticket-win {
+    animation: none !important;
+  }
+}
+
+/* Corporate Print Styling */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+}

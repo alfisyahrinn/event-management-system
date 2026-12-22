@@ -1,0 +1,2234 @@
+# PROJECT OVERVIEW
+
+Bertindaklah sebagai Senior Full Stack Developer, UI/UX Designer,
+Motion Designer, Database Architect, dan Software Engineer
+yang berpengalaman membangun aplikasi untuk acara perusahaan
+berskala besar.
+
+Bangun website bernama:
+
+"PIM Event Management System"
+
+Untuk perusahaan:
+
+PT PUPUK ISKANDAR MUDA (PIM)
+
+Website ini akan digunakan dalam rangkaian kegiatan Acara
+Akhir Tahun perusahaan, seperti:
+
+- Pengantongan Terakhir
+- Town Hall Meeting
+- Employee Appreciation
+- Lucky Draw
+- Grand Door Prize
+- Absensi Karyawan menggunakan RFID
+- Distribusi merchandise
+
+Prioritas pengembangan saat ini adalah modul Lucky Draw.
+
+Persiapkan arsitektur aplikasi agar modul absensi RFID dan
+modul kegiatan lainnya dapat dikembangkan kemudian tanpa
+harus membangun ulang sistem.
+
+Website harus benar-benar berfungsi secara end-to-end.
+Seluruh tombol, formulir, pengaturan, database, animasi,
+dan komunikasi realtime harus bekerja.
+
+Jangan hanya membuat mockup atau tampilan statis.
+
+============================================================
+1. TEKNOLOGI
+============================================================
+
+Gunakan teknologi modern yang stabil dan mudah dideploy.
+
+Rekomendasi stack:
+
+Frontend:
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+- Shadcn UI
+- Lucide React Icons
+- Motion / Framer Motion
+- GSAP untuk animasi kompleks
+- CSS 3D Transform
+- Three.js jika diperlukan untuk efek visual 3D
+- Canvas Confetti
+- Howler.js untuk audio
+
+Backend:
+- Next.js Server Actions dan Route Handlers
+- PostgreSQL
+- Prisma ORM
+- Supabase Realtime atau WebSocket
+- Auth.js atau Supabase Auth
+- Zod untuk validasi
+- ExcelJS untuk import dan export Excel
+
+Storage:
+- Supabase Storage atau object storage kompatibel S3.
+
+Deployment:
+- Vercel dan Supabase atau VPS menggunakan Docker.
+- Pastikan seluruh fitur realtime kompatibel dengan hosting
+  yang dipilih.
+- Gunakan environment variables.
+- Sediakan .env.example.
+- Sediakan database migration dan seed data.
+
+Jika proyek saat ini sudah memiliki teknologi yang sesuai,
+gunakan dan tingkatkan teknologi tersebut tanpa melakukan
+penulisan ulang yang tidak diperlukan.
+
+============================================================
+2. IDENTITAS VISUAL DAN DESIGN SYSTEM
+============================================================
+
+Gunakan konsep:
+
+PREMIUM CORPORATE INTERACTIVE GAME SHOW
+
+Website harus terlihat profesional, modern, elegan, mewah,
+meriah, dan memiliki identitas PT Pupuk Iskandar Muda.
+
+Gunakan logo resmi PT Pupuk Iskandar Muda yang saya berikan
+sebagai referensi utama warna dan identitas perusahaan.
+
+Jangan mengubah bentuk atau proporsi logo asli.
+
+Rekomendasi warna awal:
+
+- Deep Navy       : #031B3A
+- Corporate Blue  : #004B87
+- Primary Blue    : #0068AC
+- Electric Blue   : #0099E5
+- PIM Yellow      : #FFCC00
+- Premium Gold    : #F7B928
+- Soft Gold       : #FFE394
+- White           : #FFFFFF
+- Light Background: #F3F7FC
+- Dark Text       : #102A43
+
+Sesuaikan kembali dengan warna logo asli yang diunggah.
+
+Typography:
+
+- Plus Jakarta Sans
+- Manrope
+- Inter
+- Sora untuk judul panggung
+- Gunakan angka yang jelas dan mudah dibaca.
+
+Karakter desain:
+
+- Premium corporate.
+- Clean dan modern.
+- Rounded corner yang proporsional.
+- Soft shadow.
+- Glassmorphism secukupnya.
+- Gradient biru yang elegan.
+- Ornamen emas yang halus.
+- Lighting dan cinematic glow.
+- Micro-interaction pada tombol.
+- Animated background yang lembut.
+- Komposisi visual yang seimbang.
+- Visual hierarchy yang jelas.
+
+Hindari:
+
+- Tampilan template admin yang generik.
+- Desain monoton.
+- Terlalu banyak warna.
+- Emoji sebagai ikon antarmuka.
+- Efek neon berlebihan.
+- Background yang mengganggu keterbacaan.
+- Penggunaan gradient pada semua elemen.
+- Terlalu banyak kartu statistik tanpa fungsi.
+- Animasi murahan.
+- Tampilan yang menyerupai website perjudian.
+
+Buat dua identitas tampilan yang konsisten:
+
+1. Admin Dashboard
+   Light theme, profesional, bersih, dan efisien.
+
+2. Live Stage
+   Dark theme, cinematic, immersive, mewah, dan meriah.
+
+Gunakan bahasa Indonesia pada seluruh antarmuka.
+
+============================================================
+3. STRUKTUR WEBSITE
+============================================================
+
+Buat routing sebagai berikut:
+
+/login
+/dashboard
+/events
+/events/[id]
+/participants
+/participants/import
+/prizes
+/lucky-draw
+/lucky-draw/control
+/lucky-draw/history
+/lucky-draw/simulation
+/winners
+/reports
+/attendance
+/merchandise
+/users
+/activity-logs
+/settings
+/settings/appearance
+/settings/audio
+/settings/animation
+/settings/security
+
+Halaman khusus layar panggung:
+
+/stage/[eventId]
+
+Halaman verifikasi hasil:
+
+/verification/[eventId]
+
+Halaman panggung harus sepenuhnya terpisah dari dashboard.
+
+============================================================
+4. LOGIN DAN HAK AKSES
+============================================================
+
+Buat halaman login premium dengan:
+
+- Logo PT Pupuk Iskandar Muda.
+- Background corporate biru.
+- Ilustrasi atau ornamen acara.
+- Input username atau email.
+- Input password.
+- Show/hide password.
+- Remember me.
+- Forgot password.
+- Loading state.
+- Validasi input.
+- Pesan kesalahan yang jelas.
+
+Implementasikan Role-Based Access Control.
+
+A. SUPER ADMIN
+
+Memiliki akses penuh untuk:
+
+- Mengelola seluruh acara.
+- Mengatur pengguna.
+- Menentukan hak akses.
+- Mengelola peserta.
+- Mengelola hadiah.
+- Mengatur sistem.
+- Melakukan reset dengan konfirmasi.
+- Mengakses audit log.
+- Backup dan restore.
+- Mengakses seluruh laporan.
+
+B. ADMIN EVENT
+
+- Mengelola data acara.
+- Mengelola peserta.
+- Mengelola hadiah.
+- Mengatur tampilan panggung.
+- Mengakses laporan.
+- Mengelola riwayat sesuai kewenangan.
+
+C. OPERATOR LUCKY DRAW
+
+- Memilih kategori hadiah.
+- Menjalankan pengundian.
+- Menjeda pengundian.
+- Membuka kartu.
+- Mengonfirmasi pemenang.
+- Mengajukan pembatalan pemenang.
+- Melakukan pengundian ulang sesuai aturan.
+- Mengontrol layar panggung.
+
+D. OPERATOR ABSENSI
+
+- Melakukan scan RFID.
+- Melihat identitas peserta.
+- Mengonfirmasi kehadiran.
+- Mengelola distribusi merchandise.
+
+E. VIEWER / MANAGEMENT
+
+- Melihat dashboard.
+- Melihat laporan.
+- Melihat daftar pemenang.
+- Tidak dapat mengubah data.
+
+F. STAGE DISPLAY
+
+- Hanya menerima informasi yang diperlukan layar panggung.
+- Tidak memiliki akses ke dashboard admin.
+- Gunakan token khusus layar yang dapat dicabut dan memiliki
+  masa berlaku.
+
+Pastikan seluruh pembatasan hak akses diterapkan di backend.
+
+============================================================
+5. ADMIN DASHBOARD
+============================================================
+
+Buat dashboard yang informatif dengan sidebar modern.
+
+Struktur sidebar:
+
+UTAMA
+- Dashboard
+- Manajemen Acara
+
+DATA MASTER
+- Data Peserta
+- Data Hadiah
+
+LUCKY DRAW
+- Control Center
+- Live Stage
+- Daftar Pemenang
+- Riwayat Undian
+- Mode Simulasi
+
+KEHADIRAN
+- Absensi RFID
+- Distribusi Merchandise
+
+LAPORAN
+- Laporan Acara
+- Export Data
+
+SISTEM
+- Manajemen Pengguna
+- Activity Logs
+- Pengaturan
+- Logout
+
+Sidebar harus bisa collapse dan expand.
+
+Top navigation:
+
+- Nama acara aktif.
+- Event selector.
+- Status koneksi realtime.
+- Status mode simulasi atau resmi.
+- Notifikasi.
+- Jam realtime WIB.
+- Profil pengguna.
+- Tombol buka Live Stage.
+
+Dashboard utama menampilkan:
+
+- Total peserta.
+- Total peserta TKO.
+- Total peserta TKNO.
+- Total peserta hadir.
+- Peserta belum hadir.
+- Peserta yang masih eligible mengikuti undian.
+- Jumlah kategori hadiah.
+- Total kuota hadiah.
+- Hadiah sudah diundi.
+- Sisa hadiah.
+- Pemenang terkonfirmasi.
+- Pemenang menunggu konfirmasi.
+- Pemenang dibatalkan.
+
+Tambahkan visualisasi:
+
+- Donut chart kategori peserta.
+- Progress penyelesaian Lucky Draw.
+- Statistik peserta per unit kerja.
+- Grafik kehadiran.
+- Daftar pemenang terbaru.
+- Aktivitas operator terbaru.
+
+Tambahkan Quick Actions:
+
+- Tambah Peserta
+- Import Excel
+- Tambah Hadiah
+- Mulai Lucky Draw
+- Buka Live Stage
+- Export Pemenang
+
+============================================================
+6. MANAJEMEN ACARA
+============================================================
+
+Sistem harus mendukung banyak acara.
+
+Contoh:
+
+- Acara Akhir Tahun 2026
+- Town Hall Meeting 2027
+- HUT PT Pupuk Iskandar Muda
+- Pengantongan Terakhir
+
+Setiap acara memiliki:
+
+- ID acara.
+- Nama acara.
+- Deskripsi.
+- Tanggal acara.
+- Jam mulai.
+- Jam selesai.
+- Lokasi.
+- Tahun.
+- Logo perusahaan.
+- Logo acara.
+- Background panggung.
+- Tema warna.
+- Judul Lucky Draw.
+- Subtitle.
+- Status acara.
+- Pengaturan undian.
+- Pengaturan eligibility.
+- Pengaturan audio.
+- Pengaturan animasi.
+
+Status acara:
+
+- Draft
+- Persiapan
+- Berlangsung
+- Dijeda
+- Selesai
+- Diarsipkan
+
+Fitur:
+
+- Tambah acara.
+- Edit acara.
+- Duplikasi konfigurasi acara.
+- Arsipkan acara.
+- Jadikan acara aktif.
+- Preview tampilan acara.
+- Kunci konfigurasi acara.
+- Export laporan per acara.
+
+Data peserta, hadiah, pemenang, dan riwayat harus memiliki
+relasi dengan acara masing-masing.
+
+Aturan satu peserta hanya boleh menang satu kali berlaku
+per acara.
+
+============================================================
+7. MANAJEMEN DATA PESERTA
+============================================================
+
+Jumlah peserta diperkirakan di bawah 1.000 orang, tetapi
+arsitektur harus mampu menangani setidaknya 10.000 peserta.
+
+Data utama peserta:
+
+1. No
+2. Nama
+3. Badge
+4. Unit Kerja
+5. Card Number
+6. Kategori
+
+Pilihan kategori:
+
+- TKO
+- TKNO
+
+Contoh:
+
+No | Nama          | Badge  | Unit Kerja | Card Number | Kategori
+1  | Ahmad Fauzi   | 001234 | Produksi   | 0009876543  | TKO
+2  | Budi Santoso  | 001235 | Teknik     | 0009876544  | TKNO
+3  | Siti Aisyah   | 001236 | Keuangan   | 0009876545  | TKO
+
+Field tambahan sistem:
+
+- ID internal.
+- Event ID.
+- Status aktif.
+- Status kehadiran.
+- Waktu check-in.
+- Status kelayakan undian.
+- Status kemenangan.
+- Status penerimaan merchandise.
+- Created at.
+- Updated at.
+- Created by.
+
+Badge dan Card Number harus menggunakan tipe data STRING.
+
+Jangan sampai angka nol di depan hilang.
+
+Aturan validasi:
+
+- Badge wajib unik dalam satu acara.
+- Card Number wajib unik dalam satu acara jika terisi.
+- Nama wajib diisi.
+- Unit kerja wajib diisi.
+- Kategori hanya TKO atau TKNO.
+- Card Number boleh kosong jika belum tersedia.
+- Bersihkan whitespace yang tidak diperlukan.
+- Jangan menggunakan nama sebagai identitas unik.
+
+Fitur halaman peserta:
+
+- Data table modern.
+- Pagination.
+- Search realtime.
+- Sorting.
+- Filter kategori.
+- Filter unit kerja.
+- Filter status kehadiran.
+- Filter status kemenangan.
+- Filter eligibility.
+- Tambah peserta manual.
+- Edit peserta.
+- Detail peserta.
+- Nonaktifkan peserta.
+- Hapus peserta dengan konfirmasi.
+- Bulk selection.
+- Bulk action.
+- Export Excel.
+- Import Excel.
+- Download template Excel.
+
+Tampilkan status menggunakan badge warna:
+
+- Hijau: Aktif / Hadir.
+- Abu-abu: Belum hadir.
+- Biru: Eligible.
+- Emas: Sudah menang.
+- Merah: Gugur.
+- Oranye: Menunggu konfirmasi.
+
+Peserta yang sudah terlibat dalam pengundian resmi tidak
+boleh dihapus secara permanen sehingga riwayat tetap utuh.
+
+============================================================
+8. IMPORT EXCEL PESERTA
+============================================================
+
+Sediakan fitur import Excel yang profesional.
+
+Dukung format:
+
+- XLSX
+- CSV
+
+Buat halaman import dengan drag and drop.
+
+Sediakan template Excel dengan kolom:
+
+No
+Nama
+Badge
+Unit Kerja
+Card Number
+Kategori
+
+Alur import:
+
+1. Upload file.
+2. Sistem membaca file.
+3. Mapping kolom otomatis.
+4. Preview data sebelum disimpan.
+5. Validasi seluruh baris.
+6. Tampilkan hasil validasi.
+7. Admin mengonfirmasi import.
+8. Simpan ke database.
+9. Tampilkan ringkasan hasil.
+
+Tampilkan statistik:
+
+- Total baris.
+- Data valid.
+- Data tidak valid.
+- Badge duplikat.
+- Card Number duplikat.
+- Data yang sudah tersedia.
+- Data baru.
+- Data yang akan diperbarui.
+
+Sediakan pilihan:
+
+- Lewati data duplikat.
+- Perbarui data yang sudah ada.
+- Batalkan import jika terdapat kesalahan.
+
+Update tidak boleh menghapus atau mengubah status kemenangan.
+
+Sediakan download laporan kesalahan Excel lengkap dengan
+nomor baris dan penyebab kesalahan.
+
+Gunakan progress bar selama import.
+
+============================================================
+9. MANAJEMEN HADIAH
+============================================================
+
+Admin dapat membuat kategori hadiah secara bebas tanpa jumlah
+kategori yang di-hardcode.
+
+Setiap hadiah memiliki:
+
+- ID hadiah.
+- Nama tingkatan hadiah.
+- Nama produk.
+- Deskripsi.
+- Jumlah pemenang.
+- Jumlah pemenang terkonfirmasi.
+- Jumlah pemenang pending.
+- Sisa kuota.
+- Gambar hadiah.
+- Urutan pengundian.
+- Jenis hadiah.
+- Tema kartu.
+- Jenis animasi.
+- Background khusus.
+- Audio khusus.
+- Durasi animasi.
+- Status hadiah.
+- Penanda Grand Door Prize.
+
+Contoh data awal:
+
+Hadiah 6
+- Jam Tangan
+- 5 pemenang
+
+Hadiah 5
+- Tablet
+- 4 pemenang
+
+Hadiah 4
+- Smartphone
+- 3 pemenang
+
+Hadiah 3
+- Smart TV 55 Inch
+- 2 pemenang
+
+Hadiah 2
+- Laptop
+- 1 pemenang
+
+Hadiah 1
+- Sepeda Motor
+- 1 pemenang
+
+Grand Door Prize
+- Mobil
+- 1 pemenang
+
+Seluruh nama dan jumlah tersebut adalah contoh yang dapat
+diubah admin.
+
+Fitur:
+
+- Tambah hadiah.
+- Edit hadiah.
+- Hapus hadiah yang belum digunakan.
+- Duplikasi hadiah.
+- Upload gambar.
+- Preview gambar.
+- Drag and drop untuk mengatur urutan.
+- Aktifkan atau nonaktifkan hadiah.
+- Pilih animasi per hadiah.
+- Preview panggung per hadiah.
+- Progress pengundian per hadiah.
+
+Status hadiah:
+
+- Belum dimulai.
+- Sedang berlangsung.
+- Menunggu konfirmasi.
+- Selesai.
+- Dijeda.
+
+Sistem harus menghitung secara otomatis:
+
+Sisa kuota = Total kuota - Pemenang aktif
+
+Pemenang aktif mencakup pending dan confirmed.
+
+Jangan izinkan perubahan kuota menjadi lebih kecil dari
+jumlah pemenang aktif.
+
+============================================================
+10. LUCKY DRAW CONTROL CENTER
+============================================================
+
+Ini merupakan halaman utama operator selama acara berlangsung.
+
+Buat tampilan seperti professional broadcast control panel.
+
+Layout desktop:
+
+Bagian kiri sekitar 65%:
+- Preview Live Stage berasio 16:9.
+- Preview animasi kartu.
+- Preview pengumuman pemenang.
+
+Bagian kanan sekitar 35%:
+- Panel kontrol operator.
+
+Bagian bawah:
+- Daftar pemenang ronde saat ini.
+- Daftar hadiah berikutnya.
+- Riwayat tindakan terbaru.
+
+Panel kontrol menampilkan:
+
+- Nama acara.
+- Status koneksi layar panggung.
+- Jumlah layar terhubung.
+- Nama operator.
+- Kategori hadiah aktif.
+- Foto hadiah.
+- Nama hadiah.
+- Jumlah kuota.
+- Jumlah sudah terpilih.
+- Sisa kuota.
+- Total peserta eligible.
+- Mode pengundian.
+- Status animasi.
+- Status audio.
+
+Sediakan tombol:
+
+- Buka Live Stage
+- Hubungkan Layar
+- Tampilkan Opening
+- Tampilkan Hadiah
+- Siapkan Kartu
+- Mulai Undian
+- Buka Kartu Berikutnya
+- Mulai Otomatis
+- Pause
+- Resume
+- Stop
+- Konfirmasi Pemenang
+- Batalkan Pemenang
+- Undi Ulang
+- Tampilkan Semua Pemenang
+- Hadiah Sebelumnya
+- Hadiah Berikutnya
+- Tampilkan Sponsor
+- Tampilkan Intermission
+- Tampilkan Closing
+- Mute
+- Emergency Blank Screen
+
+Setiap tombol harus memiliki state:
+
+- Normal
+- Hover
+- Active
+- Disabled
+- Loading
+
+Tombol yang berpotensi merusak data harus memiliki dialog
+konfirmasi.
+
+Jangan izinkan operator menjalankan dua pengundian bersamaan.
+
+============================================================
+11. MODE PENGUNDIAN
+============================================================
+
+Sediakan dua mode utama.
+
+MODE A — MANUAL
+
+Operator menekan tombol untuk membuka satu kartu.
+
+Contoh hadiah Jam Tangan sebanyak 5 pemenang:
+
+- Awalnya tersedia 5 kartu tertutup.
+- Operator menekan Buka Kartu.
+- Kartu pertama melakukan animasi.
+- Kartu pertama terbuka dan menampilkan pemenang.
+- Empat kartu lainnya tetap tertutup.
+- Operator dapat menunggu MC membacakan nama.
+- Operator menekan kembali untuk kartu berikutnya.
+- Proses berulang sampai seluruh kartu terbuka.
+
+MODE B — OTOMATIS
+
+- Operator menekan Mulai Otomatis.
+- Kartu pertama melakukan animasi.
+- Kartu pertama terbuka.
+- Tunggu beberapa detik.
+- Kartu kedua melakukan animasi.
+- Kartu kedua terbuka.
+- Proses berjalan sampai seluruh kuota terpenuhi.
+
+Sediakan pengaturan:
+
+- Durasi countdown.
+- Durasi suspense.
+- Durasi kartu berputar.
+- Durasi reveal.
+- Jeda antar kartu.
+- Durasi celebration.
+- Kecepatan animasi.
+
+Contoh nilai default:
+
+- Countdown: 3 detik.
+- Suspense: 3 detik.
+- Card flip: 1,2 detik.
+- Celebration: 2 detik.
+- Jeda otomatis: 5 detik.
+
+Tombol Pause harus menghentikan pembukaan kartu berikutnya.
+
+Ketika animasi sedang berlangsung, selesaikan animasi saat
+ini secara aman sebelum masuk status paused.
+
+Resume harus melanjutkan dari posisi terakhir.
+
+============================================================
+12. LIVE STAGE — TAMPILAN UTAMA PENONTON
+============================================================
+
+Ini adalah bagian paling penting secara visual.
+
+Live Stage akan ditampilkan pada:
+
+- LED screen besar.
+- Proyektor.
+- Televisi.
+- Monitor eksternal.
+
+Optimalkan untuk:
+
+- 1920 x 1080.
+- 2560 x 1440.
+- 3840 x 2160.
+- Rasio 16:9.
+- Resolusi LED screen nonstandar.
+
+Gunakan responsive scaling dengan safe area.
+
+Live Stage tidak boleh menampilkan:
+
+- Sidebar.
+- Navbar admin.
+- Tombol kontrol.
+- Form input.
+- Alamat email.
+- Data sensitif.
+- Card Number RFID.
+- Informasi debugging.
+- Pesan error teknis.
+- Scrollbar.
+
+Susunan tampilan:
+
+BAGIAN ATAS:
+
+- Logo PT Pupuk Iskandar Muda.
+- Nama perusahaan.
+- Nama acara.
+- Tahun acara.
+
+BAGIAN TENGAH ATAS:
+
+- Tulisan LUCKY DRAW.
+- Tingkatan hadiah.
+- Nama hadiah.
+- Gambar hadiah dengan efek floating.
+- Deskripsi singkat jika diperlukan.
+
+BAGIAN TENGAH:
+
+- Kartu misterius 3D.
+- Spotlight.
+- Particle effects.
+- Animated light beams.
+- Gold dust.
+- Efek kedalaman.
+
+BAGIAN BAWAH:
+
+- Progress jumlah pemenang.
+- Ornamen gelombang biru dan emas.
+- Tagline acara jika diaktifkan.
+
+Gunakan background cinematic berupa:
+
+- Deep navy gradient.
+- Subtle moving particles.
+- Soft blue spotlight.
+- Gold accents.
+- Dynamic light sweep.
+- Bokeh halus.
+- Geometric decorative pattern.
+- Efek panggung dengan kedalaman visual.
+
+Pastikan background tetap elegan dan tidak mengganggu
+keterbacaan nama pemenang.
+
+============================================================
+13. DESAIN KARTU MISTERIUS 3D
+============================================================
+
+Buat kartu yang menjadi ciri khas utama aplikasi ini.
+
+Kartu harus terasa seperti kartu penghargaan premium dengan
+material visual yang mewah.
+
+SISI TERTUTUP:
+
+- Background biru navy.
+- Gradient biru metalik.
+- Double border emas.
+- Ornamen geometris tipis.
+- Logo PIM.
+- Simbol tanda tanya emas elegan.
+- Nomor kartu kecil.
+- Efek refleksi cahaya.
+- Efek holographic foil yang halus.
+- Animated shimmer.
+- Soft shadow.
+- Rounded corner.
+- Ornamen sudut kartu.
+
+SISI TERBUKA:
+
+- Background putih mutiara atau biru premium.
+- Border emas.
+- Logo PIM.
+- Tulisan SELAMAT.
+- Nomor badge.
+- Nama pemenang berukuran besar.
+- Unit kerja.
+- Ikon penghargaan elegan.
+- Efek glow emas.
+
+Prioritaskan nama dan badge agar dapat dibaca oleh penonton
+dari jarak jauh.
+
+Jangan menampilkan Card Number RFID.
+
+Gunakan efek 3D yang sebenarnya:
+
+- Perspective.
+- RotateY.
+- TranslateZ.
+- Preserve-3D.
+- Backface visibility.
+- Dynamic shadow.
+- Transform origin.
+- Depth layering.
+
+Kartu harus memiliki sisi depan dan belakang yang benar.
+
+Jangan tampilkan tulisan terbalik saat proses rotasi.
+
+============================================================
+14. ANIMASI PENGUNDIAN CINEMATIC
+============================================================
+
+Buat pengalaman yang membuat penonton merasa penasaran dan
+tegang menunggu hasil.
+
+Jangan hanya membuat kartu berputar langsung terbuka.
+
+Gunakan rangkaian animasi berikut.
+
+FASE 1 — CARD ENTRANCE
+
+- Background panggung muncul perlahan.
+- Spotlight menyala.
+- Gambar hadiah muncul dengan floating animation.
+- Kartu masuk satu per satu dari bagian bawah.
+- Kartu tersusun dengan efek stagger.
+- Terdapat sedikit rotasi 3D.
+- Kartu berhenti pada posisi masing-masing.
+
+FASE 2 — IDLE
+
+- Kartu melayang secara perlahan.
+- Terdapat shimmer emas yang bergerak.
+- Background particles tetap berjalan.
+- Sesekali muncul pantulan cahaya.
+- Tampilkan suasana menunggu pengundian.
+
+FASE 3 — SELECTION
+
+- Kartu yang akan dibuka sedikit terangkat.
+- Kartu lainnya sedikit meredup.
+- Spotlight fokus pada kartu aktif.
+- Musik mulai membangun ketegangan.
+- Kamera virtual mendekat secara halus.
+- Kartu aktif memiliki efek gold glow.
+
+FASE 4 — SUSPENSE
+
+- Kartu aktif bergerak sedikit ke kiri dan kanan.
+- Efek getaran ringan meningkat.
+- Cahaya di sekitar border semakin terang.
+- Efek partikel mulai berkumpul.
+- Drum roll semakin cepat.
+- Tampilkan countdown besar 3, 2, 1.
+- Berikan jeda singkat sebelum reveal.
+
+FASE 5 — REVEAL
+
+- Flash cahaya putih keemasan yang singkat dan lembut.
+- Kartu melakukan rotasi 180 derajat.
+- Kartu menampilkan sisi pemenang.
+- Nomor badge muncul.
+- Nama pemenang muncul dengan animasi.
+- Unit kerja muncul setelah nama.
+- Suara kemenangan dimainkan.
+- Confetti muncul dari sisi layar.
+
+FASE 6 — CELEBRATION
+
+- Tampilkan tulisan SELAMAT!
+- Gold particles menyebar.
+- Spotlight tetap pada pemenang selama beberapa detik.
+- Nama pemenang dapat dibacakan otomatis.
+- Kartu kembali ke posisi semula.
+- Kartu tetap terbuka.
+- Kartu berikutnya siap dipilih.
+
+FASE 7 — ROUND COMPLETED
+
+- Semua pemenang tampil bersama.
+- Tampilkan judul PARA PEMENANG.
+- Tampilkan foto hadiah.
+- Confetti meriah.
+- Musik kemenangan.
+- Operator dapat mempertahankan tampilan selama diperlukan.
+
+Gunakan easing yang natural, smooth dan profesional.
+
+Jaga performa animasi mendekati 60 FPS pada perangkat yang
+memadai.
+
+Sediakan opsi reduced motion dan performance mode.
+
+Hindari flashing berulang yang berlebihan.
+
+============================================================
+15. LAYOUT KARTU DINAMIS
+============================================================
+
+Sesuaikan layout berdasarkan jumlah pemenang.
+
+1 pemenang:
+- Satu kartu besar di tengah.
+- Efek cinematic paling kuat.
+
+2 pemenang:
+- Dua kartu besar berdampingan.
+
+3 pemenang:
+- Tiga kartu horizontal.
+
+4 pemenang:
+- Empat kartu horizontal atau grid 2x2 sesuai resolusi.
+
+5 pemenang:
+- Lima kartu horizontal.
+- Kartu aktif dapat membesar saat reveal.
+
+6 pemenang:
+- Grid 3x2.
+
+7–8 pemenang:
+- Grid 4x2.
+
+9–10 pemenang:
+- Grid 5x2 jika keterbacaan memungkinkan.
+
+Lebih dari 10:
+- Gunakan sistem batch atau pagination otomatis.
+- Maksimal jumlah kartu per halaman dapat diatur admin.
+- Progress keseluruhan tetap terlihat.
+
+Jangan memaksakan semua kartu masuk pada satu layar jika
+menyebabkan nama terlalu kecil.
+
+Saat reveal, kartu aktif dapat maju ke tengah panggung
+dalam ukuran besar, kemudian kembali ke susunan kartu.
+
+============================================================
+16. GRAND DOOR PRIZE
+============================================================
+
+Buat pengalaman Grand Door Prize yang berbeda secara
+signifikan dari hadiah biasa.
+
+Gunakan tema:
+
+THE GOLDEN MOMENT
+
+Karakter visual:
+
+- Background midnight blue.
+- Ornamen emas premium.
+- Gold dust.
+- Spotlight besar.
+- Satu kartu emas eksklusif.
+- Cinematic camera movement.
+- Dramatic sound.
+- Lighting yang lebih mewah.
+
+Urutan animasi:
+
+1. Layar meredup.
+2. Musik sebelumnya memudar.
+3. Muncul tulisan:
+   "Saat yang ditunggu-tunggu"
+4. Muncul tulisan:
+   "GRAND DOOR PRIZE"
+5. Gambar hadiah muncul secara dramatis.
+6. Kartu emas turun perlahan dari atas.
+7. Spotlight mengikuti kartu.
+8. Countdown 10 sampai 1.
+9. Drum roll meningkat.
+10. Jeda hening singkat.
+11. Kartu emas terbuka.
+12. Nama pemenang muncul sangat besar.
+13. Badge dan unit kerja muncul.
+14. Confetti emas memenuhi panggung.
+15. Efek kembang api digital.
+16. Musik kemenangan khusus.
+17. Nama pemenang dibacakan.
+18. Tampilkan hasil sampai operator melanjutkan.
+
+Durasi seluruh fase dapat dikonfigurasi admin.
+
+Aturan eligibility Grand Door Prize tetap sama.
+
+Peserta yang telah memenangkan hadiah sebelumnya tidak
+boleh memenangkan Grand Door Prize.
+
+============================================================
+17. LOGIKA RANDOM DAN FAIRNESS
+============================================================
+
+ATURAN PALING PENTING:
+
+SATU PESERTA HANYA BOLEH MEMENANGKAN SATU HADIAH
+DALAM SATU ACARA.
+
+Berlaku untuk seluruh kategori hadiah termasuk Grand
+Door Prize tanpa pengecualian.
+
+Jangan menggunakan Math.random() sebagai mekanisme utama
+pemilihan pemenang.
+
+Gunakan cryptographically secure random number generator
+di sisi server melalui library standar, misalnya
+crypto.randomInt() pada Node.js.
+
+Alur pemilihan:
+
+1. Validasi sesi dan hak akses operator.
+2. Validasi status acara.
+3. Validasi status hadiah.
+4. Validasi sisa kuota.
+5. Ambil peserta yang memenuhi syarat.
+6. Keluarkan peserta yang sudah menang.
+7. Keluarkan peserta dengan kemenangan pending.
+8. Keluarkan peserta yang gugur.
+9. Keluarkan peserta nonaktif.
+10. Terapkan filter kehadiran jika diaktifkan.
+11. Pilih secara acak dari peserta eligible.
+12. Simpan hasil dalam transaksi database.
+13. Tandai peserta sebagai reserved/pending.
+14. Catat audit log.
+15. Kirim perintah animasi ke Live Stage.
+16. Tampilkan identitas saat fase reveal.
+
+Seluruh peserta eligible harus memiliki peluang setara.
+
+Jangan menyediakan:
+
+- Pemilihan pemenang secara manual.
+- Pengaturan bobot tersembunyi.
+- Prioritas berdasarkan jabatan.
+- Tombol menentukan pemenang tertentu.
+- Manipulasi hasil melalui frontend.
+- Backdoor untuk mengatur hasil.
+
+Gunakan:
+
+- Database transaction.
+- Row-level locking atau mekanisme concurrency yang sesuai.
+- Unique constraint untuk kemenangan aktif per acara.
+- Idempotency key.
+- Validasi server-side.
+- Pencegahan double click.
+- Pencegahan concurrent draws.
+- Audit trail.
+
+Jika dua operator menekan tombol dalam waktu bersamaan,
+sistem tidak boleh menghasilkan pemenang ganda atau
+melampaui kuota.
+
+Hasil yang sudah disimpan tidak boleh berubah jika browser
+direfresh atau koneksi terputus.
+
+Animasi tidak boleh menentukan hasil pengundian.
+
+============================================================
+18. ELIGIBILITY PESERTA
+============================================================
+
+Sediakan pengaturan kelayakan peserta sebelum acara dimulai.
+
+Pilihan:
+
+- Semua peserta terdaftar yang aktif.
+- Hanya peserta yang sudah melakukan absensi.
+
+Untuk tahap pertama gunakan:
+
+Semua peserta terdaftar yang aktif.
+
+Saat modul RFID sudah tersedia, admin dapat memilih hanya
+peserta hadir.
+
+Tampilkan jumlah peserta eligible secara realtime.
+
+Rumus umum:
+
+Eligible =
+Peserta aktif yang memenuhi aturan kehadiran
+dikurangi peserta dengan kemenangan aktif
+dikurangi peserta yang gugur.
+
+Kunci pengaturan eligibility ketika undian resmi dimulai
+untuk menjaga konsistensi dan transparansi.
+
+============================================================
+19. PEMENANG TIDAK HADIR DAN UNDI ULANG
+============================================================
+
+Setelah peserta terpilih, status awal adalah:
+
+PENDING CONFIRMATION
+
+Operator dapat memilih:
+
+A. KONFIRMASI PEMENANG
+
+- Status menjadi CONFIRMED.
+- Peserta resmi memenangkan hadiah.
+- Peserta tidak dapat mengikuti undian berikutnya.
+- Kuota hadiah tetap terisi.
+
+B. GUGURKAN PEMENANG
+
+Digunakan jika peserta tidak hadir atau tidak memenuhi
+ketentuan acara.
+
+- Status menjadi DISQUALIFIED.
+- Peserta tidak dapat mengikuti undian berikutnya.
+- Kuota hadiah kembali tersedia.
+- Slot kartu dapat diundi ulang.
+- Riwayat tetap tersimpan.
+
+C. BATALKAN DAN KEMBALIKAN KE POOL
+
+- Kemenangan dibatalkan.
+- Peserta tidak dianggap memenangkan hadiah.
+- Peserta dapat mengikuti undian kembali.
+- Kuota hadiah kembali tersedia.
+- Riwayat pembatalan tetap tersimpan.
+
+D. UNDI ULANG
+
+- Hanya berlaku pada slot yang sudah dibatalkan.
+- Tidak mengubah pemenang lain.
+- Tidak mengulang seluruh kategori.
+- Kartu terkait kembali tertutup.
+- Operator menjalankan proses reveal baru.
+
+Setiap pembatalan wajib mencatat:
+
+- Nama operator.
+- Waktu.
+- Alasan.
+- Identitas peserta.
+- Hadiah.
+- Nomor slot.
+- Status sebelumnya.
+- Status sesudahnya.
+- Hubungan dengan hasil pengganti.
+
+Pembatalan pemenang yang sudah CONFIRMED memerlukan
+otorisasi Super Admin dan alasan yang tercatat.
+
+Jangan menghapus riwayat hasil sebelumnya.
+
+============================================================
+20. FITUR AUDIO
+============================================================
+
+Sediakan Audio Manager.
+
+Jenis audio:
+
+- Opening music.
+- Background music.
+- Card entrance.
+- Card hover.
+- Card selection.
+- Drum roll.
+- Countdown.
+- Card flip.
+- Winner reveal.
+- Celebration.
+- Grand Door Prize.
+- Fireworks.
+- Closing music.
+
+Fitur:
+
+- Upload MP3, WAV, atau OGG.
+- Preview audio.
+- Master volume.
+- Background music volume.
+- Sound effect volume.
+- Voice volume.
+- Mute.
+- Fade in.
+- Fade out.
+- Loop background music.
+- Automatic audio ducking.
+- Audio khusus per hadiah.
+
+Saat nama dibacakan, turunkan volume musik otomatis.
+
+Tambahkan Text-to-Speech:
+
+Contoh:
+
+"Selamat kepada Ahmad Fauzi, nomor badge nol nol satu dua
+tiga empat, dari Unit Kerja Produksi, memenangkan hadiah
+Jam Tangan."
+
+Sediakan pengaturan:
+
+- Aktif/nonaktif.
+- Pilihan suara.
+- Kecepatan bicara.
+- Pitch.
+- Volume.
+- Preview suara.
+- Pengucapan badge per digit.
+
+Prioritaskan voice bahasa Indonesia.
+
+Jika voice tidak tersedia, aplikasi tetap dapat berjalan.
+
+Audio hanya dimainkan pada layar panggung utama untuk
+menghindari suara ganda dari perangkat operator.
+
+Sediakan tombol aktivasi audio sebelum acara karena
+kebijakan autoplay browser.
+
+Gunakan audio original atau audio berlisensi yang sesuai.
+
+============================================================
+21. SCREEN MANAGEMENT DAN REALTIME
+============================================================
+
+Sistem harus mendukung skenario berikut:
+
+Laptop operator:
+- Menjalankan admin control center.
+
+Laptop panggung atau monitor kedua:
+- Menjalankan Live Stage.
+
+Kedua tampilan tersinkronisasi realtime melalui server.
+
+Operator dapat menggunakan satu laptop dengan extended
+display atau dua perangkat berbeda.
+
+Fitur:
+
+- Generate stage URL.
+- QR code untuk membuka stage.
+- Pairing code.
+- Daftar perangkat terhubung.
+- Status online/offline.
+- Heartbeat.
+- Reconnect otomatis.
+- Revoke stage access.
+- Sinkronisasi state setelah refresh.
+- Indikator latency.
+- Fullscreen.
+- Emergency blank screen.
+
+Gunakan event realtime seperti:
+
+- STAGE_CONNECTED
+- STAGE_READY
+- SHOW_OPENING
+- SHOW_PRIZE
+- PREPARE_CARDS
+- DRAW_STARTED
+- COUNTDOWN_STARTED
+- CARD_REVEALED
+- WINNER_CONFIRMED
+- WINNER_CANCELLED
+- DRAW_PAUSED
+- DRAW_RESUMED
+- ROUND_COMPLETED
+- SHOW_INTERMISSION
+- SHOW_CLOSING
+- EMERGENCY_BLANK
+
+Gunakan event ID, sequence number, dan server timestamp
+untuk menjaga urutan perintah.
+
+Jangan mengirim detail lengkap pemenang ke client panggung
+sebelum waktu reveal.
+
+Jika koneksi terputus:
+
+- Jangan menghasilkan pengundian baru di frontend.
+- Hentikan mode otomatis secara aman.
+- Pertahankan tampilan terakhir yang valid.
+- Tampilkan informasi koneksi pada panel operator.
+- Lakukan reconnect dengan retry.
+- Ambil kembali state dari server.
+- Jangan mengundi ulang hasil yang sudah tersimpan.
+
+============================================================
+22. MODE SIMULASI / GLADI BERSIH
+============================================================
+
+Sediakan mode simulasi yang benar-benar terpisah dari
+undian resmi.
+
+Fitur:
+
+- Generate 100–1.000 peserta dummy.
+- Gunakan nama Indonesia fiktif.
+- Generate badge dummy.
+- Generate unit kerja.
+- Generate kategori TKO dan TKNO.
+- Gunakan konfigurasi hadiah yang sama jika diperlukan.
+- Uji semua animasi.
+- Uji audio.
+- Uji Text-to-Speech.
+- Uji layar kedua.
+- Uji pembatalan.
+- Uji Grand Door Prize.
+- Reset simulasi kapan saja.
+
+Mode simulasi harus menggunakan namespace atau sesi
+database terpisah.
+
+Tampilkan watermark:
+
+"MODE SIMULASI"
+
+pada layar admin dan panggung.
+
+Hasil simulasi tidak boleh memengaruhi:
+
+- Peserta resmi.
+- Status kemenangan resmi.
+- Kuota hadiah resmi.
+- Riwayat resmi.
+- Laporan resmi.
+
+Perpindahan ke mode resmi membutuhkan konfirmasi yang jelas.
+
+============================================================
+23. DAFTAR PEMENANG DAN RIWAYAT
+============================================================
+
+Buat halaman daftar pemenang dengan data:
+
+- No.
+- Urutan pengundian.
+- Tingkatan hadiah.
+- Nama hadiah.
+- Nama peserta.
+- Badge.
+- Unit kerja.
+- Kategori.
+- Tanggal.
+- Jam WIB.
+- Operator.
+- Status kemenangan.
+- Status pengambilan hadiah.
+- Catatan.
+
+Filter berdasarkan:
+
+- Acara.
+- Hadiah.
+- Nama.
+- Badge.
+- Unit kerja.
+- Kategori.
+- Status.
+- Waktu pengundian.
+
+Sediakan:
+
+- Detail pemenang.
+- Konfirmasi pemenang.
+- Konfirmasi pengambilan hadiah.
+- Cetak tanda terima.
+- Tambah catatan.
+- Riwayat pembatalan.
+- Riwayat pengganti.
+- Export Excel.
+- Export PDF.
+- Print.
+
+Status pengambilan hadiah:
+
+- Belum diambil.
+- Sudah diambil.
+- Diwakilkan.
+- Ditunda.
+
+Halaman khusus menampilkan semua pemenang pada Live Stage
+dengan desain penghargaan yang elegan.
+
+============================================================
+24. LAPORAN DAN EXPORT
+============================================================
+
+Sediakan laporan:
+
+- Daftar seluruh peserta.
+- Peserta TKO.
+- Peserta TKNO.
+- Peserta eligible.
+- Kehadiran.
+- Seluruh hadiah.
+- Rekap kuota hadiah.
+- Pemenang per kategori hadiah.
+- Pemenang terkonfirmasi.
+- Pemenang dibatalkan.
+- Riwayat undi ulang.
+- Status penyerahan hadiah.
+- Aktivitas operator.
+
+Format export:
+
+- XLSX.
+- CSV.
+- PDF.
+- Print.
+
+Format PDF harus profesional dengan:
+
+- Logo perusahaan.
+- Nama PT Pupuk Iskandar Muda.
+- Nama kegiatan.
+- Tanggal.
+- Judul laporan.
+- Tabel yang rapi.
+- Nomor halaman.
+- Waktu pembuatan laporan.
+- Kolom tanda tangan panitia.
+- Kolom mengetahui atau menyetujui.
+
+Format Excel harus memiliki:
+
+- Header berwarna corporate.
+- Auto filter.
+- Freeze header.
+- Lebar kolom yang sesuai.
+- Format badge sebagai teks.
+- Format Card Number sebagai teks.
+- Sheet terpisah sesuai kebutuhan.
+
+Batasi export Card Number kepada pengguna yang berwenang.
+
+============================================================
+25. PENGATURAN SISTEM
+============================================================
+
+Buat halaman Settings dengan beberapa tab.
+
+A. General Settings
+
+- Nama perusahaan.
+- Nama aplikasi.
+- Nama acara.
+- Tahun acara.
+- Lokasi.
+- Logo.
+- Favicon.
+- Timezone Asia/Jakarta.
+- Bahasa.
+
+B. Appearance Settings
+
+- Warna utama.
+- Warna sekunder.
+- Warna aksen.
+- Font.
+- Background.
+- Upload logo.
+- Upload foto hadiah.
+- Posisi logo.
+- Ukuran logo.
+- Tema kartu.
+- Preview Live Stage.
+
+C. Animation Settings
+
+- Durasi countdown.
+- Durasi suspense.
+- Kecepatan card flip.
+- Intensitas glow.
+- Intensitas particles.
+- Intensitas confetti.
+- Fireworks.
+- Camera zoom.
+- Jumlah kartu per halaman.
+- Performance mode.
+- Reduced motion.
+
+D. Audio Settings
+
+- Master volume.
+- Background music.
+- Sound effects.
+- Voice.
+- Upload audio.
+- Preview audio.
+- Text-to-Speech.
+
+E. Lucky Draw Settings
+
+- Mode manual atau otomatis.
+- Jeda otomatis.
+- Aturan eligibility.
+- Konfirmasi pemenang.
+- Pengaturan pembatalan.
+- Pengaturan Grand Door Prize.
+- Pengaturan tampilan badge.
+- Pengaturan tampilan unit kerja.
+
+Aturan satu kemenangan per peserta harus selalu aktif
+dan tidak dapat dinonaktifkan.
+
+F. Security Settings
+
+- Manajemen sesi.
+- Ganti password.
+- Two-factor authentication jika tersedia.
+- Login history.
+- Stage token management.
+- Session timeout.
+- Backup.
+- Restore.
+
+============================================================
+26. KEYBOARD SHORTCUT DAN REMOTE PRESENTER
+============================================================
+
+Sediakan shortcut untuk memudahkan operator.
+
+Space         : Buka satu kartu
+Enter         : Konfirmasi tindakan yang sedang dipilih
+A             : Mulai otomatis
+P             : Pause / Resume
+N             : Hadiah berikutnya dengan konfirmasi
+B             : Kembali ke tampilan hadiah
+F             : Fullscreen
+M             : Mute / Unmute
+C             : Celebration
+Esc           : Jeda pengundian
+PageDown      : Buka kartu berikutnya
+PageUp        : Kembali ke tampilan sebelumnya
+
+Dukung remote presenter yang mengirim tombol keyboard.
+
+Shortcut harus dinonaktifkan saat pengguna sedang mengetik
+di input, textarea, atau dialog.
+
+Cegah pengundian berulang akibat tombol ditahan.
+
+Jangan menyediakan shortcut reset database.
+
+============================================================
+27. MODUL ABSENSI RFID — TAHAP BERIKUTNYA
+============================================================
+
+Persiapkan arsitektur dan database untuk modul absensi.
+
+Sistem nantinya menggunakan card reader RFID yang dibawa
+oleh panitia.
+
+Prioritaskan dukungan card reader USB yang bekerja sebagai
+keyboard HID.
+
+Alur:
+
+1. Peserta mendekatkan kartu RFID.
+2. Reader mengirim Card Number.
+3. Sistem mencari Card Number pada database peserta.
+4. Sistem menampilkan identitas peserta.
+5. Sistem memeriksa kategori.
+6. Sistem mencatat waktu kehadiran.
+7. Sistem menampilkan hak merchandise.
+8. Operator mengonfirmasi penyerahan merchandise.
+
+ATURAN MERCHANDISE:
+
+Jika kategori TKO:
+- Mendapatkan TOPI.
+
+Jika kategori TKNO:
+- Tidak mendapatkan TOPI.
+
+Tampilan scan berhasil TKO:
+
+- Background hijau.
+- Checkmark besar.
+- Nama.
+- Badge.
+- Unit kerja.
+- Kategori TKO.
+- Tulisan "BERHAK MENDAPATKAN TOPI".
+- Tombol Konfirmasi Topi Diserahkan.
+
+Tampilan scan berhasil TKNO:
+
+- Background biru.
+- Checkmark.
+- Nama.
+- Badge.
+- Unit kerja.
+- Kategori TKNO.
+- Tulisan "TIDAK MENDAPATKAN TOPI".
+
+Jika kartu sudah pernah melakukan absensi:
+
+- Background kuning.
+- Tulisan "SUDAH MELAKUKAN ABSENSI".
+- Tampilkan jam absensi sebelumnya.
+- Tampilkan status penerimaan topi.
+
+Jika kartu tidak dikenal:
+
+- Background merah.
+- Tulisan "KARTU TIDAK TERDAFTAR".
+- Audio notifikasi berbeda.
+- Opsi pencarian peserta manual untuk operator berwenang.
+
+Sistem harus mencegah:
+
+- Absensi ganda.
+- Pengambilan topi ganda.
+- Pencatatan Card Number yang sama untuk dua peserta.
+- Pemberian topi kepada TKNO.
+
+Pisahkan status:
+
+- Kehadiran.
+- Hak mendapatkan topi.
+- Topi sudah diserahkan.
+
+Jangan otomatis menandai topi telah diserahkan hanya
+karena peserta melakukan scan.
+
+Persiapkan dukungan beberapa meja absensi sekaligus.
+
+Untuk tahap pertama, tampilkan modul ini sebagai fitur
+yang akan datang jika belum diimplementasikan sepenuhnya.
+
+Fokuskan penyelesaian awal pada Lucky Draw.
+
+============================================================
+28. DATABASE SCHEMA
+============================================================
+
+Rancang database relasional dengan tabel minimal:
+
+users
+roles
+permissions
+role_permissions
+events
+event_settings
+participants
+event_participants
+prize_categories
+prizes
+prize_slots
+draw_sessions
+draw_results
+winner_confirmations
+winner_cancellations
+prize_claims
+attendance
+merchandise_items
+merchandise_distributions
+stage_devices
+stage_commands
+media_assets
+audio_assets
+activity_logs
+import_jobs
+system_settings
+
+Gunakan:
+
+- Primary key UUID.
+- Foreign keys.
+- Created at.
+- Updated at.
+- Soft delete jika diperlukan.
+- Index untuk pencarian.
+- Unique constraints.
+- Transaction.
+- Database migration.
+
+Pastikan terdapat constraint database untuk:
+
+- Badge unik per acara.
+- Card Number unik per acara jika terisi.
+- Satu absensi aktif per peserta per acara.
+- Satu penyerahan merchandise per jenis per peserta per acara.
+- Satu kemenangan aktif per peserta per acara dan mode.
+- Satu kemenangan aktif per slot hadiah.
+- Idempotency key unik.
+
+Gunakan status draw result seperti:
+
+- PENDING
+- CONFIRMED
+- DISQUALIFIED
+- CANCELLED_RETURNED
+- REPLACED
+
+Gunakan partial unique index atau mekanisme database yang
+setara agar hasil yang dibatalkan tetap tercatat tanpa
+menghalangi aturan penggantian yang sah.
+
+Pisahkan draw mode:
+
+- SIMULATION
+- OFFICIAL
+
+Simpan snapshot nama, badge, unit kerja, dan nama hadiah
+pada saat pengundian agar riwayat tidak berubah ketika
+data master diedit.
+
+============================================================
+29. KEAMANAN DAN INTEGRITAS DATA
+============================================================
+
+Implementasikan:
+
+- Authentication.
+- Secure password hashing.
+- Role-based authorization.
+- Validasi input server-side.
+- Rate limiting.
+- CSRF protection sesuai arsitektur.
+- XSS protection.
+- SQL injection protection menggunakan ORM.
+- Secure cookies.
+- HTTPS.
+- File upload validation.
+- File size limit.
+- Audit logs.
+- Backup database.
+- Session management.
+- Environment variables.
+- Least privilege access.
+
+Jangan menyimpan password dalam bentuk plaintext.
+
+Jangan memasukkan secret key ke frontend.
+
+Jangan mengirim seluruh database peserta ke Live Stage.
+
+Jangan menempatkan data sensitif pada URL.
+
+Jangan menampilkan Card Number RFID kepada penonton.
+
+Buat activity log untuk:
+
+- Login dan logout.
+- Import peserta.
+- Edit peserta.
+- Hapus atau nonaktifkan peserta.
+- Penambahan hadiah.
+- Perubahan hadiah.
+- Pengundian.
+- Pembatalan.
+- Undi ulang.
+- Konfirmasi pemenang.
+- Reset.
+- Export.
+- Perubahan pengaturan.
+- Perubahan peran pengguna.
+
+============================================================
+30. RESET, BACKUP DAN RECOVERY
+============================================================
+
+Sediakan fitur:
+
+- Backup konfigurasi acara.
+- Backup database sesuai kemampuan hosting.
+- Export data acara.
+- Restore dengan validasi.
+- Reset simulasi.
+- Reset undian resmi dengan perlindungan khusus.
+
+Reset resmi:
+
+- Hanya Super Admin.
+- Wajib autentikasi ulang.
+- Wajib memasukkan alasan.
+- Wajib mengetik nama acara.
+- Buat arsip hasil sebelum reset.
+- Catat seluruh tindakan pada audit log.
+
+Jangan menghapus riwayat resmi secara diam-diam.
+
+Saat aplikasi mengalami:
+
+- Browser refresh.
+- Laptop mati.
+- Listrik padam.
+- Koneksi internet terputus.
+- Server restart.
+
+Sistem harus dapat memulihkan:
+
+- Acara aktif.
+- Hadiah aktif.
+- Slot kartu.
+- Pemenang yang sudah tersimpan.
+- Status konfirmasi.
+- Sisa kuota.
+- Status sesi.
+- Riwayat pengundian.
+
+Jangan mengulang randomisasi untuk hasil yang sudah
+tersimpan.
+
+============================================================
+31. RESPONSIVE DAN PERFORMANCE
+============================================================
+
+Admin dashboard:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Smartphone untuk monitoring.
+
+Control Center:
+
+- Prioritaskan desktop dan laptop.
+- Optimalkan resolusi 1366x768 dan 1920x1080.
+
+Live Stage:
+
+- Prioritaskan tampilan landscape.
+- Pastikan identitas pemenang terbaca dari jauh.
+- Gunakan CSS clamp dan container queries.
+- Tidak boleh ada elemen terpotong.
+- Nama panjang harus tetap terbaca.
+- Gunakan adaptive font sizing.
+
+Optimasi:
+
+- Lazy loading.
+- Preload audio dan gambar hadiah aktif.
+- Image optimization.
+- GPU accelerated transforms.
+- Hindari rerender yang tidak diperlukan.
+- Batasi jumlah particle sesuai performa.
+- Bersihkan timer dan event listener.
+- Cegah memory leak.
+- Sediakan fallback tanpa WebGL.
+
+============================================================
+32. EMPTY STATE, LOADING DAN ERROR HANDLING
+============================================================
+
+Buat empty state yang didesain dengan baik untuk:
+
+- Belum ada peserta.
+- Belum ada hadiah.
+- Belum ada acara.
+- Belum ada pemenang.
+- Belum ada perangkat panggung.
+- Tidak ada hasil pencarian.
+
+Berikan tombol tindakan yang relevan.
+
+Contoh pesan:
+
+"Belum ada peserta terdaftar. Tambahkan peserta secara
+manual atau impor melalui Excel."
+
+"Kuota hadiah telah terpenuhi."
+
+"Tidak ada peserta yang memenuhi syarat."
+
+"Pengundian sedang diproses oleh operator lain."
+
+"Koneksi layar panggung terputus. Pengundian dijeda."
+
+"Peserta ini sudah memenangkan hadiah sebelumnya."
+
+Gunakan:
+
+- Skeleton loading.
+- Toast notification.
+- Confirmation dialog.
+- Inline validation.
+- Error boundary.
+- Retry button.
+- Progress indicator.
+
+Jangan menampilkan stack trace kepada pengguna.
+
+============================================================
+33. DATA DEMO
+============================================================
+
+Sediakan seed data untuk pengujian:
+
+- 1 acara Acara Akhir Tahun 2026.
+- 500 peserta fiktif.
+- 350 peserta TKO.
+- 150 peserta TKNO.
+- Badge unik dengan leading zero.
+- Card Number unik.
+- Minimal 10 unit kerja fiktif.
+- 7 kategori hadiah.
+- Berbagai jumlah kuota.
+- 1 Grand Door Prize.
+- Akun demo untuk setiap peran.
+
+Gunakan data fiktif.
+
+Pastikan akun demo tidak aktif secara otomatis di production.
+
+============================================================
+34. TESTING DAN ACCEPTANCE CRITERIA
+============================================================
+
+Lakukan unit test, integration test, dan end-to-end test
+untuk fitur utama.
+
+Skenario wajib:
+
+1. Import 1.000 peserta.
+2. Badge duplikat ditolak.
+3. Card Number duplikat ditolak.
+4. Leading zero tetap tersimpan.
+5. Pengundian 5 pemenang menghasilkan 5 peserta berbeda.
+6. Pemenang hadiah 6 tidak dapat menang hadiah 5.
+7. Pemenang hadiah sebelumnya tidak dapat menang Grand Prize.
+8. Mode manual berjalan satu per satu.
+9. Mode otomatis berhenti sesuai kuota.
+10. Pause dan Resume bekerja.
+11. Pembatalan satu kartu tidak mengubah kartu lainnya.
+12. Peserta gugur tidak bisa menang kembali.
+13. Peserta yang dikembalikan ke pool dapat mengikuti undian.
+14. Refresh tidak menghilangkan hasil.
+15. Double click tidak menyebabkan undian ganda.
+16. Dua operator tidak menyebabkan pemenang ganda.
+17. Kuota hadiah tidak dapat terlampaui.
+18. Mode simulasi tidak memengaruhi undian resmi.
+19. Export Excel menghasilkan data yang benar.
+20. Live Stage mengikuti operator secara realtime.
+21. Live Stage tidak menampilkan Card Number.
+22. Role Viewer tidak dapat mengubah data.
+23. Stage token tidak dapat digunakan mengakses API admin.
+24. Koneksi terputus dapat dipulihkan.
+25. Tidak ada peserta eligible ditangani dengan aman.
+26. Tampilan diuji pada resolusi 1366x768.
+27. Tampilan diuji pada resolusi 1920x1080.
+28. Tampilan diuji pada resolusi 4K.
+29. Nama peserta yang panjang tidak terpotong.
+30. Seluruh animasi dapat diselesaikan tanpa error.
+
+Laporkan pengujian yang berhasil, gagal, dan belum dapat
+dijalankan secara jujur.
+
+============================================================
+35. TAHAP IMPLEMENTASI
+============================================================
+
+Kerjakan secara bertahap:
+
+FASE 1 — FOUNDATION
+
+- Setup project.
+- Design system.
+- Authentication.
+- Database.
+- Role permissions.
+- Layout admin.
+- Dashboard.
+
+FASE 2 — MASTER DATA
+
+- Manajemen acara.
+- CRUD peserta.
+- Import Excel.
+- Export Excel.
+- CRUD hadiah.
+- Upload media.
+
+FASE 3 — LUCKY DRAW ENGINE
+
+- Eligibility.
+- Random selection.
+- Database transaction.
+- Pencegahan pemenang ganda.
+- Slot management.
+- Konfirmasi.
+- Pembatalan.
+- Undi ulang.
+
+FASE 4 — LIVE EXPERIENCE
+
+- Control Center.
+- Live Stage.
+- Realtime synchronization.
+- Kartu 3D.
+- Cinematic animation.
+- Sound effects.
+- Text-to-Speech.
+- Grand Door Prize.
+
+FASE 5 — OPERATIONAL
+
+- Mode simulasi.
+- Daftar pemenang.
+- Laporan.
+- Audit log.
+- Settings.
+- Backup dan recovery.
+- Testing.
+- Deployment.
+
+FASE 6 — PENGEMBANGAN BERIKUTNYA
+
+- Absensi RFID.
+- Distribusi topi.
+- Monitoring kehadiran.
+- Integrasi modul kegiatan lainnya.
+
+Selesaikan fase 1 sampai fase 5 sebagai prioritas.
+Siapkan fondasi database untuk fase 6.
+
+============================================================
+36. OUTPUT YANG WAJIB DIHASILKAN
+============================================================
+
+Berikan hasil berupa:
+
+1. Source code lengkap.
+2. Frontend yang berfungsi.
+3. Backend yang berfungsi.
+4. Database schema.
+5. Database migration.
+6. Seed data.
+7. File .env.example.
+8. Template Excel peserta.
+9. Dokumentasi instalasi.
+10. Dokumentasi deployment.
+11. Panduan penggunaan admin.
+12. Panduan operator Lucky Draw.
+13. Panduan penggunaan layar kedua.
+14. Panduan gladi bersih.
+15. Panduan backup dan recovery.
+16. Dokumentasi API.
+17. Automated tests.
+18. Laporan hasil testing.
+19. README.md.
+20. Daftar fitur yang sudah selesai dan belum selesai.
+
+Pastikan proyek dapat dijalankan secara lokal dan dapat
+dideploy ke hosting online.
+
+Jangan meninggalkan tombol yang tidak berfungsi.
+
+Jangan menggunakan data hardcoded untuk fitur production.
+
+Jangan menggunakan localStorage sebagai database utama.
+
+Jangan membuat fake realtime synchronization.
+
+Jangan menyatakan fitur selesai jika belum diimplementasikan.
+
+Jika membutuhkan layanan eksternal atau kredensial yang
+belum tersedia, selesaikan seluruh bagian yang dapat
+dikerjakan dan dokumentasikan konfigurasi yang diperlukan.
+
+============================================================
+37. FINAL DESIGN DIRECTION
+============================================================
+
+Saya ingin aplikasi ini terlihat seperti sistem profesional
+yang dibuat khusus untuk acara besar PT Pupuk Iskandar Muda.
+
+Bayangkan kombinasi antara:
+
+- Corporate event management platform.
+- Professional live broadcast control system.
+- Premium award ceremony.
+- Interactive television game show.
+- Cinematic 3D mystery card experience.
+
+Saat peserta melihat layar LED, mereka harus merasakan:
+
+- Penasaran.
+- Ketegangan.
+- Antusiasme.
+- Kemeriahan.
+- Momen kemenangan yang berkesan.
+
+Saat operator menggunakan dashboard, mereka harus merasakan:
+
+- Mudah digunakan.
+- Aman.
+- Cepat.
+- Jelas.
+- Tidak membingungkan.
+- Siap digunakan dalam acara nyata.
+
+Berikan perhatian paling besar pada pengalaman Live Stage,
+kualitas desain kartu misterius 3D, animasi pembukaan kartu,
+keadilan pengundian, dan kemudahan operator.
+
+Mulai dengan membaca struktur proyek yang tersedia,
+susun rencana implementasi singkat, kemudian langsung
+implementasikan proyek secara bertahap sampai selesai.
+
+Lakukan pemeriksaan visual melalui browser, perbaiki
+masalah layout dan animasi, jalankan pengujian, serta
+pastikan aplikasi siap untuk gladi bersih.

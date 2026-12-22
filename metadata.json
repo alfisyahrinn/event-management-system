@@ -1,0 +1,6 @@
+{
+  "name": "PIM Event Management System",
+  "description": "Sistem manajemen acara dan Lucky Draw panggung interaktif untuk PT Pupuk Iskandar Muda (PIM) — lengkap dengan Live Stage 3D, Control Center realtime, impor/ekspor Excel, mode simulasi, dan kesiapan absensi RFID.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

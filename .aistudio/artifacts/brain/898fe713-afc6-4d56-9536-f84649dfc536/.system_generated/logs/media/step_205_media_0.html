@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIM Lucky Draw 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Stage background: beams, glow, bokeh, sparkles (sparkles added by JS) -->
+<div class="bg" aria-hidden="true">
+  <div class="beam beam-l"></div><div class="beam beam-r"></div><div class="beam beam-c"></div>
+  <div class="top-light"></div><div class="floor-glow"></div>
+  <div class="bokeh b1"></div><div class="bokeh b2"></div><div class="bokeh b3"></div>
+  <div class="bokeh b4"></div><div class="bokeh b5"></div><div class="bokeh b6"></div>
+  <div id="sparkles"></div>
+</div>
+
+<header class="nav" id="nav">
+  <div class="nav-logos"><img src="../assets/logo_hi.png" alt="Danantara Indonesia, Pupuk Indonesia, Pupuk Iskandar Muda"></div>
+  <div class="nav-title">Lucky Draw 2026</div>
+  <nav class="tabs">
+    <button data-go="dashboard" class="tab">Daftar Kategori</button>
+    <button data-go="peserta" class="tab">Peserta &amp; Log</button>
+  </nav>
+  <div class="nav-right">
+    <span class="pill-muted" id="nav-pool"></span>
+    <button class="icon-btn" id="btn-sound" title="Suara (M)">🔊</button>
+    <button class="icon-btn" id="btn-full" title="Layar penuh (F)">⛶</button>
+  </div>
+</header>
+
+<main>
+  <!-- 01 Dashboard -->
+  <section class="view" id="view-dashboard">
+    <div class="hero">
+      <div class="hero-rays"></div>
+      <div class="eyebrow">MALAM PUNCAK HUT PIM 2026</div>
+      <h1>Undian Doorprize Karyawan</h1>
+      <p id="hero-sub"></p>
+      <div class="hero-bar"><div class="bar"><i id="hero-fill"></i></div><b id="hero-pct"></b></div>
+      <button class="btn-gold btn-lg" id="hero-cta">Lanjutkan Undian →</button>
+    </div>
+    <h2 class="sec-title">Kategori Hadiah</h2>
+    <p class="sec-sub">Pilih kategori untuk memulai atau melanjutkan undian</p>
+    <div class="cat-grid" id="cat-grid"></div>
+  </section>
+
+  <!-- 02 Draw stage -->
+  <section class="view stage" id="view-stage">
+    <button class="back-btn" data-go="dashboard" title="Kembali (Esc)">←</button>
+    <div class="stage-logos"><img src="../assets/logo_hi.png" alt="Danantara Indonesia, Pupuk Indonesia, Pupuk Iskandar Muda"></div>
+    <div class="eyebrow" id="stage-eyebrow"></div>
+    <h1 class="stage-title" id="stage-title"></h1>
+    <div class="reel" id="reel">
+      <div class="needle"></div>
+      <div class="pointer top"></div><div class="pointer bottom"></div>
+      <div class="reel-cards" id="reel-cards"></div>
+      <div class="fade left"></div><div class="fade right"></div>
+    </div>
+    <p class="hint" id="stage-hint"></p>
+    <button class="btn-gold btn-xl" id="btn-spin">▶ MULAI UNDIAN</button>
+    <div class="slots" id="slots"></div>
+    <button class="link-btn" id="btn-undo">↶ Batalkan konfirmasi terakhir</button>
+  </section>
+
+  <!-- 04 Recap -->
+  <section class="view stage" id="view-recap">
+    <div class="trophy">🏆</div>
+    <div class="eyebrow" id="recap-eyebrow"></div>
+    <h1 class="stage-title" id="recap-title"></h1>
+    <div class="recap-grid" id="recap-grid"></div>
+    <div class="recap-actions">
+      <button class="btn-ghost" data-go="dashboard">← Kembali ke Kategori</button>
+      <span class="spacer"></span>
+      <button class="btn-ghost" id="btn-export">⤓ Export CSV</button>
+      <button class="btn-gold" id="btn-next-cat"></button>
+    </div>
+  </section>
+
+  <!-- 05 Peserta & Log -->
+  <section class="view" id="view-peserta">
+    <div class="page-head">
+      <div><h1 class="page-title">Peserta &amp; Log Undian</h1>
+      <p class="sec-sub">Format CSV: <code>no_badge,nama,departemen</code> (koma atau titik koma)</p></div>
+      <div class="head-actions">
+        <button class="btn-ghost danger" id="btn-reset">Reset Undian</button>
+        <label class="btn-gold">⤒ Import CSV<input type="file" id="csv-input" accept=".csv,text/csv" hidden></label>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="seg" id="seg">
+          <button data-seg="peserta" class="on">Peserta</button>
+          <button data-seg="log">Riwayat &amp; Log</button>
+        </div>
+        <input class="search" id="search" placeholder="⌕  Cari nama / no. badge / departemen">
+      </div>
+      <div class="table-wrap"><table id="table"></table></div>
+    </div>
+  </section>
+</main>
+
+<!-- 03 Confirmation overlay -->
+<div class="overlay" id="confirm" hidden>
+  <div class="cand-pill" id="cand-pill"></div>
+  <div id="cand-ticket"></div>
+  <h2 class="question">Apakah pemenang hadir?</h2>
+  <div class="timer" id="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timer-txt"></span></div>
+  <div class="decide">
+    <button class="btn-no" id="btn-no">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+      <b id="no-label">Tidak Ada</b>
+    </button>
+    <button class="btn-yes" id="btn-yes">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <b>Ada</b>
+    </button>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Shared ticket geometry (same path as the FigCraft design, 380×220) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="tk" d="M 18 0 L 278 0 A 12 12 0 0 0 302 0 L 362 0 Q 380 0 380 18 L 380 33 L 374 33 L 374 43 L 380 43 L 380 57 L 374 57 L 374 67 L 380 67 L 380 81 L 374 81 L 374 91 L 380 91 L 380 105 L 374 105 L 374 115 L 380 115 L 380 129 L 374 129 L 374 139 L 380 139 L 380 153 L 374 153 L 374 163 L 380 163 L 380 177 L 374 177 L 374 187 L 380 187 L 380 202 Q 380 220 362 220 L 302 220 A 12 12 0 0 0 278 220 L 18 220 Q 0 220 0 202 L 0 187 L 6 187 L 6 177 L 0 177 L 0 163 L 6 163 L 6 153 L 0 153 L 0 139 L 6 139 L 6 129 L 0 129 L 0 115 L 6 115 L 6 105 L 0 105 L 0 91 L 6 91 L 6 81 L 0 81 L 0 67 L 6 67 L 6 57 L 0 57 L 0 43 L 6 43 L 6 33 L 0 33 L 0 18 Q 0 0 18 0 Z"/>
+    <clipPath id="tkclip"><use href="#tk"/></clipPath>
+    <path id="rays" d="M145 110 L625 110 L619 185 Z M145 110 L602 258 L573 328 Z M145 110 L533 392 L484 449 Z M145 110 L427 498 L363 538 Z M145 110 L293 567 L220 584 Z M145 110 L145 590 L70 584 Z M145 110 L-3 567 L-73 538 Z M145 110 L-137 498 L-194 449 Z M145 110 L-243 392 L-283 328 Z M145 110 L-312 258 L-329 185 Z M145 110 L-335 110 L-329 35 Z M145 110 L-312 -38 L-283 -108 Z M145 110 L-243 -172 L-194 -229 Z M145 110 L-137 -278 L-73 -318 Z M145 110 L-3 -347 L70 -364 Z M145 110 L145 -370 L220 -364 Z M145 110 L293 -347 L363 -318 Z M145 110 L427 -278 L484 -229 Z M145 110 L533 -172 L573 -108 Z M145 110 L602 -38 L619 35 Z"/>
+    <radialGradient id="tkgrad" cx="38%" cy="50%" r="70%">
+      <stop offset="0" stop-color="#4F93F0"/><stop offset=".55" stop-color="#0C4DA4"/><stop offset="1" stop-color="#042956"/>
+    </radialGradient>
+    <radialGradient id="tkglow" cx="38%" cy="50%" r="40%">
+      <stop offset="0" stop-color="#7FB8FF" stop-opacity=".6"/><stop offset="1" stop-color="#7FB8FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<script src="app.js"></script>
+</body>
+</html>
