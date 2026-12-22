@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Enums\ActivityCategory;
+use App\Enums\UserRole;
+use App\Exceptions\BusinessRuleException;
+use App\Models\Event;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+final class UserService
+{
+    public function __construct(private readonly ActivityLogger $logger) {}
+
+    /**
+     * Creates an account with a random temporary password, returned once so the admin can pass it on.
+     *
+     * @param  array{name: string, username: string, email: string, role: string, unit?: ?string}  $data
+     * @return array{user: User, password: string}
+     */
+    public function create(array $data, ?Event $event): array
+    {
+        $password = Str::password(12, symbols: false);
+
+        $user = DB::transaction(function () use ($data, $password, $event): User {
+            $user = User::create([
+                'name' => trim($data['name']),
+                'username' => Str::lower(trim($data['username'])),
+                'email' => Str::lower(trim($data['email'])),
+                'role' => $data['role'],
+                'unit' => trim((string) ($data['unit'] ?? '')),
+                'is_active' => true,
+                'password' => $password,
+            ]);
+
+            $this->logger->log($event, ActivityCategory::Settings, 'Tambah Pengguna',
+                "Menambahkan akun {$user->name} ({$user->role->value}).");
+
+            return $user;
+        });
+
+        return ['user' => $user, 'password' => $password];
+    }
+
+    public function updateRole(User $user, UserRole $role, ?Event $event): User
+    {
+        $user->update(['role' => $role->value]);
+        $this->logger->log($event, ActivityCategory::Settings, 'Ubah Peran Pengguna', "Mengubah peran pengguna menjadi {$role->value}.");
+
+        return $user;
+    }
+
+    public function toggleActive(User $user, User $actor): User
+    {
+        if ($user->is($actor)) {
+            throw BusinessRuleException::because('Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        $user->update(['is_active' => ! $user->is_active]);
+
+        return $user;
+    }
+}

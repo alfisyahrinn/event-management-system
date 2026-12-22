@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Live;
+
+use App\Enums\DrawMode;
+use App\Enums\StageViewMode;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Live\HeartbeatRequest;
+use App\Http\Requests\Live\StageCommandRequest;
+use App\Http\Requests\Live\StagePatchRequest;
+use App\Http\Resources\StageStateResource;
+use App\Models\Event;
+use App\Models\StageState;
+use App\Services\StageService;
+use App\Services\StageTokenService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** Commands for the big screen. Every answer carries the new stage state so the caller updates at once. */
+final class StageController extends Controller
+{
+    public function __construct(
+        private readonly StageService $stage,
+        private readonly StageTokenService $tokens,
+    ) {}
+
+    public function patch(StagePatchRequest $request, Event $event): JsonResponse
+    {
+        return $this->respond($request, $this->stage->patch($event, $request->columns(), $request->label()));
+    }
+
+    public function selectPrize(StageCommandRequest $request, Event $event): JsonResponse
+    {
+        $prize = $event->prizes()->findOrFail($request->validated('prize_id'));
+
+        return $this->respond($request, $this->stage->selectPrize($event, $prize));
+    }
+
+    public function setViewMode(StageCommandRequest $request, Event $event): JsonResponse
+    {
+        return $this->respond($request, $this->stage->setViewMode(
+            $event,
+            StageViewMode::from($request->validated('view_mode')),
+            $request->validated('label'),
+        ));
+    }
+
+    public function setMode(StageCommandRequest $request, Event $event): JsonResponse
+    {
+        return $this->respond($request, $this->stage->setDrawMode($event, DrawMode::from($request->validated('mode'))));
+    }
+
+    public function reveal(StageCommandRequest $request, Event $event): JsonResponse
+    {
+        return $this->respond($request, $this->stage->reveal($event, (int) $request->validated('slot_index')));
+    }
+
+    /** A screen says it is alive (used for the "N screens connected" badge). */
+    public function heartbeat(HeartbeatRequest $request, Event $event): JsonResponse
+    {
+        $this->tokens->heartbeat($event, $request->validated('tab_id'), $request->validated('label'));
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Cheap "did anything change?" check for screens that fall back to polling. */
+    public function sequence(Event $event): JsonResponse
+    {
+        $state = StageState::query()->where('event_id', $event->id)->first(['sequence', 'updated_at']);
+
+        return response()->json([
+            'sequence' => $state?->sequence ?? 0,
+            'updatedAt' => $state?->updated_at?->getTimestampMs() ?? 0,
+        ]);
+    }
+
+    private function respond(Request $request, StageState $state): JsonResponse
+    {
+        return response()->json(['stageState' => (new StageStateResource($state))->resolve($request)]);
+    }
+}

@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Enums\ActivityCategory;
+use App\Enums\DrawMode;
+use App\Enums\ParticipantCategory;
+use App\Exceptions\BusinessRuleException;
+use App\Models\AttendanceRecord;
+use App\Models\Event;
+use App\Models\Participant;
+use App\Models\User;
+use App\Support\ScanResult;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+
+/** RFID check-in and hat handover. Safe when several desks scan at once. */
+final class AttendanceService
+{
+    public function __construct(
+        private readonly ActivityLogger $logger,
+        private readonly Doorbell $doorbell,
+    ) {}
+
+    public function scan(Event $event, string $cardNumber, string $deskName, User $operator): ScanResult
+    {
+        $card = trim($cardNumber);
+
+        $result = DB::transaction(function () use ($event, $card, $deskName, $operator): ScanResult {
+            // The row lock serialises two scans of the same card; the unique index is the second safety net.
+            $participant = $card === '' ? null : Participant::query()
+                ->where('event_id', $event->id)
+                ->inPool(DrawMode::Official)
+                ->where('card_number', $card)
+                ->lockForUpdate()
+                ->with('attendance')
+                ->first();
+
+            if ($participant === null) {
+                return ScanResult::notFound('Kartu '.($card === '' ? '(kosong)' : $card).' tidak terdaftar pada acara aktif.');
+            }
+
+            if ($participant->attended_at !== null || $participant->attendance !== null) {
+                return ScanResult::duplicate($participant, $participant->attendance);
+            }
+
+            try {
+                $record = $this->checkIn($event, $participant, $deskName, $operator);
+            } catch (UniqueConstraintViolationException) {
+                return ScanResult::duplicate($participant->refresh()->load('attendance'), null);
+            }
+
+            return ScanResult::success($participant, $record);
+        });
+
+        if ($result->isSuccess()) {
+            $this->doorbell->data($event->id, 'attendance');
+        }
+
+        return $result;
+    }
+
+    /** Marks a TKO participant's hat as handed over. */
+    public function confirmHat(Participant $participant): AttendanceRecord
+    {
+        return DB::transaction(function () use ($participant): AttendanceRecord {
+            $record = AttendanceRecord::query()->where('participant_id', $participant->id)->lockForUpdate()->first();
+
+            if ($record === null) {
+                throw BusinessRuleException::because('Peserta belum melakukan absensi.');
+            }
+            if ($participant->category !== ParticipantCategory::Tko) {
+                throw BusinessRuleException::because('Hanya peserta TKO yang berhak mendapatkan topi.');
+            }
+            if ($record->hat_distributed_at === null) {
+                $record->update(['hat_distributed_at' => now()]);
+
+                $this->logger->log($participant->event()->first(), ActivityCategory::Attendance, 'Penyerahan Topi TKO',
+                    "Topi diserahkan kepada {$participant->name} (Badge {$participant->badge}).");
+            }
+
+            return $record;
+        });
+    }
+
+    private function checkIn(Event $event, Participant $participant, string $deskName, User $operator): AttendanceRecord
+    {
+        $now = now();
+
+        $record = AttendanceRecord::create([
+            'event_id' => $event->id,
+            'participant_id' => $participant->id,
+            'checked_in_at' => $now,
+            'desk_name' => $deskName,
+            'operator_name' => $operator->name,
+            'hat_eligible' => $participant->category === ParticipantCategory::Tko,
+        ]);
+        $participant->update(['attended_at' => $now]);
+
+        $this->logger->log($event, ActivityCategory::Attendance, 'Scan RFID Hadir',
+            "{$participant->name} ({$participant->badge}, {$participant->category->value}) berhasil check-in RFID.", actor: $operator);
+
+        return $record;
+    }
+}
