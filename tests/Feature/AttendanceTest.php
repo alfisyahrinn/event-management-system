@@ -208,6 +208,10 @@ class AttendanceTest extends TestCase
         $this->postJson("/live/participants/{$tko->id}/hat")->assertOk();
         $this->postJson("/live/participants/{$tkno->id}/hat")->assertStatus(422);
         $this->assertSame(1, AttendanceRecord::query()->whereNotNull('hat_distributed_at')->count());
+
+        // clicking again takes the mark back
+        $this->postJson("/live/participants/{$tko->id}/hat", ['distributed' => false])->assertOk()->assertJsonPath('record.hatDistributed', false);
+        $this->assertSame(0, AttendanceRecord::query()->whereNotNull('hat_distributed_at')->count());
     }
 
     public function test_hat_requires_check_in_first(): void

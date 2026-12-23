@@ -18,12 +18,12 @@ final class HatController extends Controller
 
     public function __invoke(Request $request, Participant $participant): JsonResponse
     {
-        $record = $this->attendance->confirmHat($participant)->load('participant');
+        $record = $this->attendance->confirmHat($participant, $request->boolean('distributed', true))->load('participant');
         $request->attributes->set('pim.show_card_numbers', true);
 
         return response()->json([
             'record' => (new AttendanceRecordResource($record))->resolve($request),
-            'toast' => Toast::success('Topi TKO dikonfirmasi diserahkan'),
+            'toast' => Toast::success($record->hat_distributed_at ? 'Topi TKO dikonfirmasi diserahkan' : 'Topi TKO kembali berstatus belum diambil'),
         ]);
     }
 }

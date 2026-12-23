@@ -26,7 +26,7 @@ class EventSeeder extends Seeder
             'start_time' => '09:00',
             'end_time' => '12:30',
             'location' => 'Auditorium Utama PT PIM',
-            'year' => 2027,
+            'year' => 2026,
             'status' => EventStatus::Preparation->value,
             'is_active' => true,
             'config_locked' => false,

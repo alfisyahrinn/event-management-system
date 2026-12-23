@@ -502,15 +502,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                 {confirmedAll.length} Pemenang
               </span>
             </div>
-          ) : (
-            <div
-              className={`font-mono font-semibold text-[#FFCC00] tabular-nums ${
-                compact ? 'text-[10px]' : 'text-sm xl:text-base'
-              }`}
-            >
-              {event.year}
-            </div>
-          )}
+          ) : null}
         </div>
         {isAllWinnersView && (
           <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center">
@@ -666,16 +658,6 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                 >
                   {activePrize.productName}
                 </h2>
-
-                {activePrize.description && (
-                  <p
-                    className={`text-blue-100 max-w-xl [text-wrap:balance] ${
-                      compact ? 'mt-1.5 text-[11px] leading-snug' : 'mt-4 text-xl xl:text-3xl leading-snug'
-                    }`}
-                  >
-                    {activePrize.description}
-                  </p>
-                )}
 
                 {/* Metallic Gold Winner Quota Pill */}
                 <div

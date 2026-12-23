@@ -139,8 +139,8 @@ export const TicketCard: React.FC<TicketCardProps> = ({
               NO. BADGE
             </div>
             <div
-              className="font-extrabold text-white leading-[1.15] tabular-nums tracking-tight"
-              style={{ fontSize: '16cqw' }}
+              className="font-extrabold text-white leading-[1.15] tabular-nums tracking-tight whitespace-nowrap"
+              style={{ fontSize: `${Math.min(16, 110 / Math.max(1, badge.length))}cqw` }} // long badges (IMR…) shrink to fit
             >
               {badge}
             </div>

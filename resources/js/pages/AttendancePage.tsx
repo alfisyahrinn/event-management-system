@@ -436,6 +436,21 @@ export const AttendancePage: React.FC = () => {
                       </td>
                       {permissions.manageAttendance && (
                         <td data-label="Aksi" className="px-4 py-2 text-right">
+                          {a.category === 'TKO' && (
+                            <button
+                              type="button"
+                              onClick={() => void confirmHatDistribution(a.participantId, !a.hatDistributed)}
+                              className={`mr-1 inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold ${
+                                a.hatDistributed
+                                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                  : 'bg-[#004B87] text-white hover:bg-[#003968]'
+                              }`}
+                              title={a.hatDistributed ? 'Klik lagi untuk membatalkan (belum diambil)' : 'Konfirmasi topi sudah diambil'}
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              {a.hatDistributed ? 'Topi Diambil' : 'Topi Diambil?'}
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => setDeleteTarget({ id: a.id, name: a.name })}

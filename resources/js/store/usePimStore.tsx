@@ -149,7 +149,8 @@ interface PimStoreContextValue {
   resetSimulation: () => Promise<Outcome>;
   // Attendance / RFID
   scanRfidCard: (cardNumber: string, deskName?: string) => Promise<RfidScanResult>;
-  confirmHatDistribution: (participantId: string) => Promise<Outcome>;
+  /** distributed = false takes the "handed over" mark back */
+  confirmHatDistribution: (participantId: string, distributed?: boolean) => Promise<Outcome>;
   deleteAttendance: (recordId: string) => Promise<Outcome>;
   // Users & tokens
   addUser: (user: Omit<UserAccount, 'id' | 'active' | 'lastLoginAt'> & { password?: string }) => Promise<Outcome>;
@@ -653,15 +654,15 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const confirmHatDistribution = useCallback(
-    async (participantId: string): Promise<Outcome> => {
-      const result = await live<{ record: AttendanceRecord }>('POST', `/live/participants/${participantId}/hat`);
+    async (participantId: string, distributed = true): Promise<Outcome> => {
+      const result = await live<{ record: AttendanceRecord }>('POST', `/live/participants/${participantId}/hat`, { distributed });
       if (failed(result)) return { ok: false, error: result.error };
       const { record } = result.data;
       patch((s) => ({
         ...s,
         attendanceRecords: upsert(s.attendanceRecords, record),
         participants: s.participants.map((p) =>
-          p.id === participantId ? { ...p, hatDistributed: true, hatDistributedAt: record.hatDistributedAt } : p,
+          p.id === participantId ? { ...p, hatDistributed: Boolean(record.hatDistributed), hatDistributedAt: record.hatDistributedAt } : p,
         ),
       }));
       return { ok: true };

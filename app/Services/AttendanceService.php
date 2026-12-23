@@ -109,10 +109,10 @@ final class AttendanceService
         return $participant;
     }
 
-    /** Marks a TKO participant's hat as handed over. */
-    public function confirmHat(Participant $participant): AttendanceRecord
+    /** Marks a TKO participant's hat as handed over (or, with $distributed = false, as not collected after all). */
+    public function confirmHat(Participant $participant, bool $distributed = true): AttendanceRecord
     {
-        return DB::transaction(function () use ($participant): AttendanceRecord {
+        return DB::transaction(function () use ($participant, $distributed): AttendanceRecord {
             $record = AttendanceRecord::query()->where('participant_id', $participant->id)->lockForUpdate()->first();
 
             if ($record === null) {
@@ -121,11 +121,16 @@ final class AttendanceService
             if ($participant->category !== ParticipantCategory::Tko) {
                 throw BusinessRuleException::because('Hanya peserta TKO yang berhak mendapatkan topi.');
             }
-            if ($record->hat_distributed_at === null) {
+            if ($distributed && $record->hat_distributed_at === null) {
                 $record->update(['hat_distributed_at' => now()]);
 
                 $this->logger->log($participant->event()->first(), ActivityCategory::Attendance, 'Penyerahan Topi TKO',
                     "Topi diserahkan kepada {$participant->name} (Badge {$participant->badge}).");
+            } elseif (! $distributed && $record->hat_distributed_at !== null) {
+                $record->update(['hat_distributed_at' => null]);
+
+                $this->logger->log($participant->event()->first(), ActivityCategory::Attendance, 'Penyerahan Topi TKO Dibatalkan',
+                    "Topi {$participant->name} (Badge {$participant->badge}) kembali berstatus belum diambil.");
             }
 
             return $record;
