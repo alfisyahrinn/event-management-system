@@ -10,7 +10,7 @@
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
     # 1. Never serve anything outside public/ (code, .env, .git, vendor, scripts, backups ...)
-    RewriteRule ^(\.env|\.git|artisan$) - [F,L,NC]
+    RewriteRule ^(\.env|\.git|artisan$|error_log$) - [F,L,NC]
     RewriteRule ^(app|bootstrap|config|database|docs|lang|node_modules|resources|routes|storage/(app|framework|logs)|tests|vendor)(/|$) - [F,L,NC]
     RewriteRule \.(json|lock|xml|ts|md|bat|zip|log|sh|sql)$ - [F,L,NC]
 
