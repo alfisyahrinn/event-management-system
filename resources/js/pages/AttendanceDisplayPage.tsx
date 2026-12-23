@@ -8,6 +8,16 @@ import type { LastScan } from '../types/index.ts';
 
 const SHOW_MS = 7000;
 
+/** Who tapped: name, badge and unit (long department names wrap instead of overflowing). No category on the public screen. */
+const Identity: React.FC<{ name: string | null; badge: string | null; unit: string | null }> = ({ name, badge, unit }) => (
+  <>
+    <div className="mt-[1vh] break-words text-[8vh] font-extrabold leading-[1.05]">{name}</div>
+    <div className="mx-auto mt-[2.5vh] h-[0.4vh] w-[12vw] rounded-full bg-white/40" />
+    <div className="mt-[2.5vh] font-mono text-[3.4vh] font-semibold tracking-wide text-[#FFE394]">No. Badge {badge}</div>
+    {unit && <div className="mx-auto mt-[1vh] max-w-[64vw] text-[3.6vh] font-semibold leading-snug text-white/95">{unit}</div>}
+  </>
+);
+
 // Public front-of-house monitor: greets each person right after their RFID check-in.
 export const AttendanceDisplayPage: React.FC = () => {
   const { eventId } = usePage<{ eventId?: string }>().props;
@@ -112,10 +122,7 @@ export const AttendanceDisplayPage: React.FC = () => {
           >
             <ShieldAlert className="mx-auto h-[11vh] w-[11vh]" strokeWidth={2.2} />
             <div className="mt-[2vh] text-[2.4vh] font-semibold uppercase tracking-[0.3em] text-white/85">Perhatian</div>
-            <div className="mt-[1vh] text-[8vh] font-extrabold leading-tight">{current.name}</div>
-            <div className="mt-[1.5vh] font-mono text-[3vh] text-white/90">
-              Badge {current.badge} · {current.unitKerja} · {current.category}
-            </div>
+            <Identity name={current.name} badge={current.badge} unit={current.unitKerja} />
             <div className="mt-[4vh] inline-block rounded-full bg-white px-[3vw] py-[1.6vh] text-[4vh] font-extrabold tracking-tight text-[#8A5A12]">
               SUDAH MELAKUKAN ABSENSI
             </div>
@@ -129,10 +136,7 @@ export const AttendanceDisplayPage: React.FC = () => {
             <div className="mt-[2vh] text-[2.4vh] font-semibold uppercase tracking-[0.3em] text-white/85">
               Selamat Datang
             </div>
-            <div className="mt-[1vh] text-[8vh] font-extrabold leading-tight">{current.name}</div>
-            <div className="mt-[1.5vh] font-mono text-[3vh] text-white/90">
-              Badge {current.badge} · {current.unitKerja} · {current.category}
-            </div>
+            <Identity name={current.name} badge={current.badge} unit={current.unitKerja} />
             <div className="mt-[4vh] inline-block rounded-full bg-white/15 px-[3vw] py-[1.6vh] text-[4vh] font-extrabold tracking-tight text-white">
               TERIMA KASIH ATAS KEHADIRAN ANDA
             </div>
