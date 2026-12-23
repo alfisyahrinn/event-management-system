@@ -32,4 +32,18 @@ final class UpdateEventRequest extends FormRequest
             'config_locked' => ['sometimes', 'boolean'],
         ];
     }
+
+    /** @return array<string, mixed> */
+    public function payload(): array
+    {
+        $data = $this->validated();
+
+        foreach (['subtitle', 'location'] as $column) {
+            if (array_key_exists($column, $data)) {
+                $data[$column] ??= '';
+            }
+        }
+
+        return $data;
+    }
 }

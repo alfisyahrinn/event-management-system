@@ -24,7 +24,7 @@ final class EventController extends Controller
 
     public function update(UpdateEventRequest $request, Event $event): RedirectResponse
     {
-        $this->events->update($event, $request->validated());
+        $this->events->update($event, $request->payload());
 
         return back()->with('toast', Toast::success('Perubahan acara disimpan'));
     }

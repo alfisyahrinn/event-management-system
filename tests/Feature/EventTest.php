@@ -82,6 +82,18 @@ class EventTest extends TestCase
         $this->assertTrue(StageState::where('event_id', $copy->id)->exists());
     }
 
+    public function test_update_with_empty_subtitle_and_location_stores_empty_strings(): void
+    {
+        $this->signIn();
+        $this->activeEvent();
+        $event = Event::factory()->create();
+
+        $this->put("/events/{$event->id}", ['name' => 'Tanpa Subtitle', 'subtitle' => '', 'location' => ''])->assertSessionHasNoErrors();
+
+        $this->assertSame('', $event->refresh()->subtitle);
+        $this->assertSame('', $event->location);
+    }
+
     public function test_update_can_lock_and_archive(): void
     {
         $this->signIn();
