@@ -465,18 +465,10 @@ export const WinnersPage: React.FC = () => {
               {/* Blok TTD Offline */}
               <div className="mt-6 text-[11px]">
                 <div className="text-right mb-3">Krueng Geukueh, {printDateLabel}</div>
-                <div className="grid grid-cols-3 gap-6 text-center">
+                <div className="grid grid-cols-2 gap-6 text-center">
                   <div>
                     <div className="font-semibold">Mengetahui,</div>
                     <div className="font-semibold">Ketua Panitia</div>
-                    <div className="mt-16 border-t border-slate-700 pt-1 mx-4 text-slate-700">
-                      (__________________)
-                    </div>
-                    <div className="text-[9px] text-slate-500 text-left mx-4 mt-0.5">No. Badge:</div>
-                  </div>
-                  <div>
-                    <div className="font-semibold">Saksi,</div>
-                    <div className="font-semibold">Perwakilan Manajemen</div>
                     <div className="mt-16 border-t border-slate-700 pt-1 mx-4 text-slate-700">
                       (__________________)
                     </div>

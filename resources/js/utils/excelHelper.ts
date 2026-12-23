@@ -441,17 +441,15 @@ function buildCategoryLetterheadSection(params: {
           </td>
         </tr>
         <tr>
-          <td colspan="3" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Mengetahui,<br/>Ketua Panitia</td>
-          <td colspan="2" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Saksi,<br/>Perwakilan Manajemen</td>
-          <td colspan="3" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Dibuat Oleh,<br/>Sekretaris / Operator</td>
+          <td colspan="4" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Mengetahui,<br/>Ketua Panitia</td>
+          <td colspan="4" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Dibuat Oleh,<br/>Sekretaris / Operator</td>
         </tr>
         <tr>
           <td colspan="8" style="height:58px;"></td>
         </tr>
         <tr>
-          <td colspan="3" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
-          <td colspan="2" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
-          <td colspan="3" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
+          <td colspan="4" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
+          <td colspan="4" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
         </tr>
       </table>
     </div>`;
