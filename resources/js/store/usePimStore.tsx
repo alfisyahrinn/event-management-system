@@ -103,6 +103,7 @@ interface PimStoreContextValue {
   updateEvent: (eventId: string, patch: Partial<Omit<PimEvent, 'id' | 'settings'>>) => Promise<Outcome>;
   duplicateEvent: (eventId: string) => Promise<Outcome>;
   fillDemoData: (eventId: string) => Promise<Outcome>;
+  resetToTownHall: () => Promise<Outcome>;
   updateAudioSettings: (patch: Partial<EventSettings['audio']>) => void;
   // Participants
   addParticipant: (data: Omit<Participant, 'id' | 'eventId' | 'no' | 'createdAt' | 'updatedAt' | 'attended' | 'hatDistributed'>) => Promise<Outcome>;
@@ -405,6 +406,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
   const duplicateEvent = useCallback((id: string) => form('post', `/events/${id}/duplicate`), [form]);
   const fillDemoData = useCallback((id: string) => form('post', `/events/${id}/demo-data`), [form]);
+  const resetToTownHall = useCallback(() => form('post', '/events/reset-town-hall', { confirm: 'RESET' }), [form]);
 
   const updateAudioSettings = useCallback(
     (change: Partial<EventSettings['audio']>) => {
@@ -720,6 +722,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     updateEvent,
     duplicateEvent,
     fillDemoData,
+    resetToTownHall,
     updateAudioSettings,
     addParticipant,
     updateParticipant,

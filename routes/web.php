@@ -50,6 +50,8 @@ Route::middleware('auth')->group(function (): void {
     Route::inertia('/users', 'Users')->middleware('can:manageUsers')->name('users.index');
     Route::inertia('/activity-logs', 'ActivityLogs')->middleware('can:viewAudit')->name('activity-logs.index');
 
+    Route::post('/events/reset-town-hall', [EventController::class, 'resetTownHall'])->middleware('can:resetOfficial')->name('events.reset-town-hall');
+
     Route::middleware('can:manageEvents')->group(function (): void {
         Route::post('/events', [EventController::class, 'store'])->name('events.store');
         Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');

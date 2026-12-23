@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Archive, Calendar, CheckCircle2, Copy, Database, Edit3, Lock, MapPin, Plus, Unlock, X } from 'lucide-react';
+import { Archive, Calendar, CheckCircle2, Copy, Database, Edit3, Lock, MapPin, Plus, RotateCcw, Unlock, X } from 'lucide-react';
+import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { usePimStore } from '../store/usePimStore.tsx';
 import type { EventStatus, PimEvent } from '../types/index.ts';
 
@@ -22,8 +23,9 @@ const STATUS_COLOR: Record<EventStatus, string> = {
 };
 
 export const EventsPage: React.FC = () => {
-  const { state, permissions, setActiveEvent, createEvent, updateEvent, duplicateEvent, fillDemoData, notify } =
+  const { state, permissions, setActiveEvent, createEvent, updateEvent, duplicateEvent, fillDemoData, resetToTownHall, notify } =
     usePimStore();
+  const [resetOpen, setResetOpen] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<PimEvent | null>(null);
@@ -97,17 +99,43 @@ export const EventsPage: React.FC = () => {
             Kelola seluruh kegiatan PT Pupuk Iskandar Muda. Data peserta, hadiah, dan pemenang terpisah per acara.
           </p>
         </div>
-        {permissions.manageEvents && (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="flex items-center gap-2 rounded-lg bg-[#004B87] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003968] whitespace-nowrap"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Tambah Acara</span>
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {permissions.resetOfficial && (
+            <button
+              type="button"
+              onClick={() => setResetOpen(true)}
+              className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 whitespace-nowrap"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Reset Data (Town Hall)</span>
+            </button>
+          )}
+          {permissions.manageEvents && (
+            <button
+              type="button"
+              onClick={openCreate}
+              className="flex items-center gap-2 rounded-lg bg-[#004B87] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003968] whitespace-nowrap"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Tambah Acara</span>
+            </button>
+          )}
+        </div>
       </div>
+
+      <ConfirmDialog
+        open={resetOpen}
+        title="Reset semua data?"
+        description="Semua acara, peserta, hadiah, hasil undian, absensi, token layar, dan log AKAN DIHAPUS PERMANEN. Hanya acara Town Hall Meeting 2027 yang dibuat ulang dengan data asli (12 hadiah, 1.736 peserta). Akun pengguna tidak dihapus. Token layar harus dibuat ulang."
+        confirmText="Ya, Reset Semua Data"
+        variant="danger"
+        requireTypedText="RESET"
+        onCancel={() => setResetOpen(false)}
+        onConfirm={() => {
+          setResetOpen(false);
+          void resetToTownHall();
+        }}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {state.events.map((ev) => {

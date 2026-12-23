@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\Participant;
 use App\Models\Prize;
@@ -31,6 +32,25 @@ class ResetTownHallTest extends TestCase
         $this->assertSame(1736, Participant::where('event_id', $event->id)->count());
         $this->assertSame(0, StageToken::count());
         $this->assertDatabaseHas('users', ['id' => $user->id]);
+    }
+
+    public function test_the_reset_button_endpoint_needs_super_admin_and_the_typed_word(): void
+    {
+        $other = $this->activeEvent();
+        $this->signIn(UserRole::AdminEvent);
+        $this->post('/events/reset-town-hall', ['confirm' => 'RESET'])->assertForbidden();
+
+        $admin = $this->signIn();
+        $this->post('/events/reset-town-hall', ['confirm' => 'reset'])->assertSessionHasErrors('confirm');
+        $this->post('/events/reset-town-hall', [])->assertSessionHasErrors('confirm');
+        $this->assertTrue(Event::whereKey($other->id)->exists(), 'nothing changes without the exact word');
+
+        $this->post('/events/reset-town-hall', ['confirm' => 'RESET'])->assertSessionHas('toast.title', 'Data direset');
+
+        $this->assertSame(['Town Hall Meeting 2027'], Event::pluck('name')->all());
+        $this->assertSame(1736, Participant::count());
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'Reset Seluruh Data']);
     }
 
     public function test_answering_no_changes_nothing(): void
