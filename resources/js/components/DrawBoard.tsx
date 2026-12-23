@@ -79,7 +79,7 @@ export const DrawHeading: React.FC<{
             textTransform: 'uppercase',
           }}
         >
-          {prize.tierName} • {prize.productName}
+          {prize.productName}
         </div>
         <h2 style={{ margin: 0, color: '#fff', font: `800 ${(big ? 50 : 54) * u}px/1.2 ${STAGE_FONT}` }}>{title}</h2>
       </div>

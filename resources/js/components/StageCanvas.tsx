@@ -643,14 +643,6 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                   <span className={`h-px bg-gradient-to-l from-transparent to-[#FFDA55] ${compact ? 'w-6' : 'w-14 xl:w-20'}`} />
                 </div>
 
-                <div
-                  className={`font-[var(--font-stage)] font-extrabold uppercase tracking-[0.06em] bg-gradient-to-b from-[#FFF3BA] via-[#FFD859] to-[#E09F15] bg-clip-text text-transparent ${
-                    compact ? 'mt-1 text-2xl leading-none' : 'mt-3 text-5xl xl:text-7xl leading-none'
-                  }`}
-                >
-                  {activePrize.tierName}
-                </div>
-
                 <h2
                   className={`font-[var(--font-stage)] font-extrabold text-white tracking-tight drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] ${
                     compact ? 'mt-0.5 text-3xl leading-[1.06]' : 'mt-2 text-6xl xl:text-8xl leading-[1.05]'
@@ -722,7 +714,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                   prize={activePrize}
                   title={
                     finished
-                      ? `Selamat kepada ${quota} Pemenang ${activePrize.tierName}!`
+                      ? `Selamat kepada ${quota} Pemenang ${activePrize.productName}!`
                       : `Siapa Pemenang #${displaySlotNumber}?`
                   }
                   big={finished}
@@ -906,7 +898,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
       {confirmOverlayWinner && activePrize && (
         <WinnerConfirmOverlay
           winner={confirmOverlayWinner}
-          tierName={activePrize.tierName}
+          prizeName={activePrize.productName}
           quota={activePrize.quota}
           isGrand={isGrand}
           compact={compact}

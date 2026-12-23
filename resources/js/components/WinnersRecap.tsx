@@ -78,7 +78,7 @@ function cardLook(groups: WinnerGroup[], w: number, h: number): CardLook {
   const titleSize = Math.min(
     headerH * 0.45,
     30,
-    ...groups.map((g) => titleW / (emWidth(`${g.prize.tierName} • ${g.prize.productName}`) * 1.04)),
+    ...groups.map((g) => titleW / (emWidth(g.prize.productName) * 1.04)),
   );
   const colMax = (innerW - (fit.cols - 1) * 18) / fit.cols;
   const content = fit.font * (fit.stacked ? nameEm : nameEm + bEm + 0.6);
@@ -179,7 +179,7 @@ const CategoryCard: React.FC<WinnerGroup & { index: number; w: number; h: number
           {index + 1}
         </span>
         <div style={{ ...ellipsis, flex: 1, color: '#fff', font: `800 ${look.titleSize}px/1.3 ${STAGE_FONT}` }}>
-          {prize.tierName} <span style={{ color: '#FFDA55' }}>•</span> {prize.productName}
+          {prize.productName}
         </div>
       </div>
       <div style={{ height: bodyH, margin: '8px 16px', display: 'flex', gap: 16 }}>
@@ -257,7 +257,7 @@ const GrandCard: React.FC<WinnerGroup & { w: number; h: number }> = ({ prize, wi
           }}
         >
           <Trophy size={labelSize * 1.2} />
-          {prize.tierName} • {prize.productName}
+          {prize.productName}
         </div>
         <div
           style={{

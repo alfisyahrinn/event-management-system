@@ -12,6 +12,7 @@ use App\Models\AttendanceRecord;
 use App\Models\DrawResult;
 use App\Models\Event;
 use App\Models\Participant;
+use App\Support\TknoEligibleList;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -125,7 +126,7 @@ final class ParticipantService
      */
     public function applyTknoEligibleList(Event $event): array
     {
-        $badges = json_decode((string) file_get_contents(database_path('data/town_hall_2027_tkno_eligible.json')), true);
+        $badges = TknoEligibleList::badges();
 
         return DB::transaction(function () use ($event, $badges): array {
             $tkno = fn () => Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Official)

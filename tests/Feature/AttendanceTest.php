@@ -232,4 +232,21 @@ class AttendanceTest extends TestCase
         $this->signIn(UserRole::Viewer);
         $this->scan($event->id, '1')->assertForbidden();
     }
+
+    public function test_a_tkno_on_the_lucky_draw_list_becomes_eligible_by_checking_in_the_others_do_not(): void
+    {
+        $this->signIn();
+        $event = $this->activeEvent();
+        $listed = Participant::factory()->create(['event_id' => $event->id, 'card_number' => '701', 'category' => 'TKNO', 'badge' => 'IMR13609', 'is_active' => false]);
+        $other = Participant::factory()->create(['event_id' => $event->id, 'card_number' => '702', 'category' => 'TKNO', 'badge' => 'IMR00000', 'is_active' => false]);
+        $magang = Participant::factory()->create(['event_id' => $event->id, 'card_number' => '703', 'category' => 'MAGANG', 'is_active' => false]);
+
+        foreach (['701', '702', '703'] as $card) {
+            $this->scan($event->id, $card);
+        }
+
+        $this->assertTrue($listed->fresh()->is_active);
+        $this->assertFalse($other->fresh()->is_active);
+        $this->assertFalse($magang->fresh()->is_active);
+    }
 }

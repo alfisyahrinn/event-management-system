@@ -5,7 +5,7 @@ import { TicketCard } from './TicketSvg.tsx';
 
 interface WinnerConfirmOverlayProps {
   winner: DrawResult;
-  tierName: string;
+  prizeName: string;
   quota: number;
   isGrand?: boolean;
   compact?: boolean;
@@ -17,7 +17,7 @@ interface WinnerConfirmOverlayProps {
 
 export const WinnerConfirmOverlay: React.FC<WinnerConfirmOverlayProps> = ({
   winner,
-  tierName,
+  prizeName,
   quota,
   isGrand = false,
   compact = false,
@@ -104,7 +104,7 @@ export const WinnerConfirmOverlay: React.FC<WinnerConfirmOverlayProps> = ({
           compact ? 'px-3 py-1 text-[9px] mb-2' : 'px-6 py-2.5 text-sm mb-5'
         }`}
       >
-        Kandidat Pemenang #{slotNum} dari {quota} • {tierName}
+        Kandidat Pemenang #{slotNum} dari {quota} • {prizeName}
       </div>
 
       {/* Big Candidate Ticket */}

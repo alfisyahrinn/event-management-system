@@ -15,6 +15,7 @@ use App\Models\Event;
 use App\Models\Participant;
 use App\Models\User;
 use App\Support\ScanResult;
+use App\Support\TknoEligibleList;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -149,7 +150,8 @@ final class AttendanceService
             'operator_name' => $operator->name,
             'hat_eligible' => $participant->category === ParticipantCategory::Tko,
         ]);
-        $participant->update(['attended_at' => $now]);
+        // a TKNO on the Lucky Draw = YA list becomes eligible by checking in
+        $participant->update(['attended_at' => $now] + (TknoEligibleList::includes($participant) ? ['is_active' => true] : []));
 
         $this->logger->log($event, ActivityCategory::Attendance, 'Scan RFID Hadir',
             "{$participant->name} ({$participant->badge}, {$participant->category->value}) berhasil check-in RFID.", actor: $operator);
