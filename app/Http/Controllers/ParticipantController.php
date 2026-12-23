@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\ParticipantCategory;
 use App\Http\Requests\BulkParticipantRequest;
 use App\Http\Requests\StoreParticipantRequest;
 use App\Http\Requests\UpdateParticipantRequest;
@@ -16,6 +17,8 @@ use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 final class ParticipantController extends Controller
 {
@@ -54,14 +57,26 @@ final class ParticipantController extends Controller
 
     public function destroyAll(Request $request): RedirectResponse
     {
-        $request->validate(['confirm' => ['required', 'in:HAPUS SEMUA']]);
+        $data = $request->validate([
+            'category' => ['nullable', Rule::in(['ALL', ...array_column(ParticipantCategory::cases(), 'value')])],
+            'confirm' => ['required', 'string'],
+        ]);
+        $category = ($data['category'] ?? 'ALL') === 'ALL' ? null : ParticipantCategory::from($data['category']);
+
+        // the typed phrase names what is deleted: HAPUS SEMUA, HAPUS TKO, HAPUS TKNO, HAPUS MAGANG
+        $phrase = $category === null ? 'HAPUS SEMUA' : 'HAPUS '.$category->value;
+        if ($data['confirm'] !== $phrase) {
+            throw ValidationException::withMessages(['confirm' => "Ketik persis: {$phrase}"]);
+        }
 
         $event = $this->events->active();
-        $gone = $this->participants->deleteAll($event);
+        $gone = $this->participants->deleteAll($event, $category);
         Cache::forget(AttendanceService::lastScanKey($event->id));
         app(Doorbell::class)->data($event->id, 'participants');
 
-        return back()->with('toast', Toast::success('Semua peserta dihapus', "{$gone['participants']} peserta dan {$gone['checkIns']} catatan absen. Silakan import ulang."));
+        $what = $category === null ? 'Semua peserta' : "Peserta {$category->value}";
+
+        return back()->with('toast', Toast::success("{$what} dihapus", "{$gone['participants']} peserta dan {$gone['checkIns']} catatan absen. Silakan import ulang."));
     }
 
     public function bulk(BulkParticipantRequest $request): RedirectResponse

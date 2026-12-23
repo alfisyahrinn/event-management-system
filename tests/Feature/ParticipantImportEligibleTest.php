@@ -78,6 +78,41 @@ class ParticipantImportEligibleTest extends TestCase
         $this->assertSame([1, 2, 3], Participant::where('is_simulation', false)->orderBy('no')->pluck('no')->all());
     }
 
+    public function test_delete_can_be_limited_to_one_category_with_a_matching_phrase(): void
+    {
+        $this->signIn();
+        $event = $this->activeEvent();
+        Participant::factory()->count(2)->create(['event_id' => $event->id, 'category' => 'TKO']);
+        Participant::factory()->count(3)->create(['event_id' => $event->id, 'category' => 'TKNO']);
+        Participant::factory()->count(1)->create(['event_id' => $event->id, 'category' => 'MAGANG']);
+
+        $this->post('/participants/delete-all', ['category' => 'TKNO', 'confirm' => 'HAPUS SEMUA'])->assertSessionHasErrors('confirm');
+        $this->post('/participants/delete-all', ['category' => 'BUKAN', 'confirm' => 'HAPUS BUKAN'])->assertSessionHasErrors('category');
+        $this->assertSame(6, Participant::count());
+
+        $this->post('/participants/delete-all', ['category' => 'TKNO', 'confirm' => 'HAPUS TKNO'])->assertSessionHas('toast.title', 'Peserta TKNO dihapus');
+
+        $this->assertSame(0, Participant::where('category', 'TKNO')->count());
+        $this->assertSame(3, Participant::count(), 'TKO and Magang stay');
+    }
+
+    public function test_a_category_with_winners_is_protected_but_the_others_can_still_go(): void
+    {
+        $this->signIn();
+        $event = $this->activeEvent();
+        $prize = $this->prize($event, 1);
+        $winner = Participant::factory()->attended()->create(['event_id' => $event->id, 'category' => 'TKNO']);
+        Participant::factory()->count(2)->create(['event_id' => $event->id, 'category' => 'TKO', 'is_active' => false]); // never drawn
+        $this->postJson("/live/events/{$event->id}/draws", ['prize_id' => $prize->id, 'slot_index' => 0])->assertOk()
+            ->assertJsonPath('result.participantId', (string) $winner->id);
+
+        $this->post('/participants/delete-all', ['category' => 'TKNO', 'confirm' => 'HAPUS TKNO'])->assertSessionHasErrors();
+        $this->assertTrue(Participant::whereKey($winner->id)->exists());
+
+        $this->post('/participants/delete-all', ['category' => 'TKO', 'confirm' => 'HAPUS TKO'])->assertSessionHasNoErrors();
+        $this->assertSame(0, Participant::where('category', 'TKO')->count());
+    }
+
     public function test_delete_all_is_refused_once_somebody_has_been_drawn_and_for_other_roles(): void
     {
         $this->signIn();

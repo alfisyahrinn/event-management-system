@@ -36,6 +36,7 @@ export const ParticipantsPage: React.FC = () => {
     notify,
   } = usePimStore();
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
+  const [deleteScope, setDeleteScope] = useState<'ALL' | ParticipantCategory>('ALL');
 
   const participants = useMemo(
     () => state.participants.filter((p) => p.eventId === activeEvent.id),
@@ -168,17 +169,41 @@ export const ParticipantsPage: React.FC = () => {
     <div className="space-y-5">
       <ConfirmDialog
         open={deleteAllOpen}
-        title="Hapus semua peserta?"
-        description={`${participants.length.toLocaleString('id-ID')} peserta acara "${activeEvent.name}" dan ${participants.filter((p) => p.attended).length.toLocaleString('id-ID')} catatan absen akan dihapus permanen, lalu Anda bisa import ulang. Tidak bisa dilakukan kalau sudah ada hasil undian resmi. Peserta simulasi tidak ikut dihapus.`}
-        confirmText="Ya, Hapus Semua"
+        title="Hapus peserta?"
+        description={`Peserta acara "${activeEvent.name}" yang dipilih di bawah akan dihapus permanen beserta catatan absennya, lalu Anda bisa import ulang. Tidak bisa dilakukan kalau peserta itu sudah masuk undian resmi. Peserta simulasi tidak ikut dihapus.`}
+        confirmText="Ya, Hapus"
         variant="danger"
-        requireTypedText="HAPUS SEMUA"
+        requireTypedText={deleteScope === 'ALL' ? 'HAPUS SEMUA' : `HAPUS ${deleteScope}`}
         onCancel={() => setDeleteAllOpen(false)}
         onConfirm={() => {
           setDeleteAllOpen(false);
-          void deleteAllParticipants();
+          void deleteAllParticipants(deleteScope);
         }}
-      />
+      >
+        <label className="block text-xs font-medium text-slate-700 mb-1">Yang dihapus</label>
+        <select
+          aria-label="Kategori yang dihapus"
+          value={deleteScope}
+          onChange={(e) => setDeleteScope(e.target.value as 'ALL' | ParticipantCategory)}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#102A43] focus:border-[#0068AC] focus:outline-none"
+        >
+          {(
+            [
+              ['ALL', 'Semua kategori'],
+              ['TKO', 'Hanya TKO'],
+              ['TKNO', 'Hanya TKNO'],
+              ['MAGANG', 'Hanya Magang'],
+            ] as const
+          ).map(([value, label]) => {
+            const people = participants.filter((p) => value === 'ALL' || p.category === value);
+            return (
+              <option key={value} value={value} disabled={people.length === 0}>
+                {label} ({people.length.toLocaleString('id-ID')} peserta, {people.filter((p) => p.attended).length.toLocaleString('id-ID')} sudah absen)
+              </option>
+            );
+          })}
+        </select>
+      </ConfirmDialog>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#102A43]">Data Peserta</h1>
@@ -226,11 +251,14 @@ export const ParticipantsPage: React.FC = () => {
               {participants.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setDeleteAllOpen(true)}
+                  onClick={() => {
+                    setDeleteScope('ALL');
+                    setDeleteAllOpen(true);
+                  }}
                   className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 whitespace-nowrap"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Hapus Semua</span>
+                  <span>Hapus Peserta</span>
                 </button>
               )}
             </>

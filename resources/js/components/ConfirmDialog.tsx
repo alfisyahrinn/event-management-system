@@ -11,6 +11,8 @@ interface ConfirmDialogProps {
   requireTypedText?: string;
   reasonLabel?: string;
   requireReason?: boolean;
+  /** extra controls shown under the description (e.g. a choice) */
+  children?: React.ReactNode;
   onConfirm: (reason?: string) => void;
   onCancel: () => void;
 }
@@ -25,6 +27,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   requireTypedText,
   reasonLabel = 'Alasan tindakan',
   requireReason = false,
+  children,
   onConfirm,
   onCancel,
 }) => {
@@ -90,6 +93,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {children && <div className="mt-4">{children}</div>}
 
         {(requireReason || requireTypedText) && (
           <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">

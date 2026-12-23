@@ -6,7 +6,9 @@ namespace App\Services;
 
 use App\Enums\ActivityCategory;
 use App\Enums\DrawMode;
+use App\Enums\ParticipantCategory;
 use App\Exceptions\BusinessRuleException;
+use App\Models\AttendanceRecord;
 use App\Models\DrawResult;
 use App\Models\Event;
 use App\Models\Participant;
@@ -158,25 +160,30 @@ final class ParticipantService
     }
 
     /**
-     * Removes every real participant of the event (simulation people stay), together with their check-ins.
-     * Refused once anybody has been drawn: results must keep pointing at a person.
+     * Removes the real participants of the event (simulation people stay), all of them or one category, together with
+     * their check-ins. Refused once any of them has been drawn: results must keep pointing at a person.
      *
      * @return array{participants: int, checkIns: int}
      */
-    public function deleteAll(Event $event): array
+    public function deleteAll(Event $event, ?ParticipantCategory $category = null): array
     {
-        return DB::transaction(function () use ($event): array {
-            if (DrawResult::query()->where('event_id', $event->id)->forMode(DrawMode::Official)->exists()) {
-                throw BusinessRuleException::because('Sudah ada hasil undian resmi. Reset hasil undian dulu sebelum menghapus semua peserta.');
+        return DB::transaction(function () use ($event, $category): array {
+            $people = Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Official)
+                ->when($category, fn ($q) => $q->where('category', $category->value));
+
+            $drawn = DrawResult::query()->where('event_id', $event->id)->forMode(DrawMode::Official)
+                ->whereIn('participant_id', (clone $people)->select('id'))->exists();
+            if ($drawn) {
+                throw BusinessRuleException::because('Sudah ada hasil undian resmi untuk peserta ini. Reset hasil undian dulu sebelum menghapus peserta.');
             }
 
-            $people = Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Official);
-            $checkIns = $event->attendanceRecords()->count();
-            $count = $people->count();
+            $count = (clone $people)->count();
+            $checkIns = AttendanceRecord::query()->whereIn('participant_id', (clone $people)->select('id'))->count();
             $people->delete(); // check-ins go with them (foreign key cascade)
 
+            $label = $category === null ? 'semua peserta' : "peserta {$category->value}";
             $this->logger->log($event, ActivityCategory::Participant, 'Hapus Semua Peserta',
-                "Menghapus {$count} peserta dan {$checkIns} catatan absen dari \"{$event->name}\".");
+                "Menghapus {$label}: {$count} peserta dan {$checkIns} catatan absen dari \"{$event->name}\".");
 
             return ['participants' => $count, 'checkIns' => $checkIns];
         });
