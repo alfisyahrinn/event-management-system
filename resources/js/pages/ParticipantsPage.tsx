@@ -1,3 +1,4 @@
+import { canBeDrawn } from '../utils/eligibility.ts';
 import { withBase } from '../lib/http.ts';
 import React, { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
@@ -96,14 +97,13 @@ export const ParticipantsPage: React.FC = () => {
       if (attendanceFilter === 'NOT_ATTENDED' && p.attended) return false;
       const win = winnersMap.get(p.id);
       if (winFilter === 'ELIGIBLE') {
-        if (!p.active || win) return false;
-        if (activeEvent.settings.eligibilityRule === 'ATTENDED_ONLY' && !p.attended) return false;
+        if (!canBeDrawn(p) || win) return false;
       }
       if (winFilter === 'WON' && (!win || win.status === 'DISQUALIFIED')) return false;
       if (winFilter === 'DISQUALIFIED' && win?.status !== 'DISQUALIFIED') return false;
       return true;
     });
-  }, [participants, search, catFilter, unitFilter, attendanceFilter, winFilter, winnersMap, activeEvent.settings.eligibilityRule]);
+  }, [participants, search, catFilter, unitFilter, attendanceFilter, winFilter, winnersMap]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -169,9 +169,7 @@ export const ParticipantsPage: React.FC = () => {
           <h1 className="text-2xl font-bold tracking-tight text-[#102A43]">Data Peserta</h1>
           <p className="mt-0.5 text-sm text-slate-600 tabular-nums">
             {participants.length.toLocaleString('id-ID')} peserta terdaftar · Aturan kelayakan:{' '}
-            {activeEvent.settings.eligibilityRule === 'ATTENDED_ONLY'
-              ? 'Hanya peserta sudah hadir'
-              : 'Semua peserta terdaftar yang aktif'}
+            TKO otomatis eligible; TKNO &amp; Magang setelah absen
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -408,8 +406,10 @@ export const ParticipantsPage: React.FC = () => {
                           ) : (
                             <span className="text-red-600">Gugur</span>
                           )
-                        ) : (
+                        ) : canBeDrawn(p) ? (
                           <span className="text-[#0068AC]">Eligible</span>
+                        ) : (
+                          <span className="text-slate-400">{p.active ? 'Belum eligible' : 'Nonaktif'}</span>
                         )}
                       </td>
                       {permissions.manageParticipants && (

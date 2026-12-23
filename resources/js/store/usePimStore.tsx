@@ -1,3 +1,4 @@
+import { canBeDrawn } from '../utils/eligibility.ts';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { useConnectionStatus, useEchoPublic } from '@laravel/echo-react';
@@ -325,7 +326,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .filter((r) => r.status === 'PENDING' || r.status === 'CONFIRMED' || r.status === 'DISQUALIFIED')
         .map((r) => r.participantId),
     );
-    return activeParticipants.filter((p) => p.active && p.attended && !blocked.has(p.id));
+    return activeParticipants.filter((p) => canBeDrawn(p) && !blocked.has(p.id));
   }, [activeParticipants, activeResults]);
 
   const permissions = state.permissions ?? NO_PERMISSIONS;

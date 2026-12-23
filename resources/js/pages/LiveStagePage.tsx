@@ -1,3 +1,4 @@
+import { canBeDrawn } from '../utils/eligibility.ts';
 import { withBase } from '../lib/http.ts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
@@ -54,10 +55,7 @@ export const LiveStagePage: React.FC = () => {
         .map((r) => r.participantId),
     );
     return poolParticipants.filter((p) => {
-      if (!p.active) return false;
-      if (blockedIds.has(p.id)) return false;
-      if (!p.attended) return false;
-      return true;
+      return canBeDrawn(p) && !blockedIds.has(p.id);
     });
   }, [
     state.stageState.mode,

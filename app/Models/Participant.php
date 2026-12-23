@@ -51,9 +51,10 @@ class Participant extends Model
         $query->where('is_simulation', $mode === DrawMode::Simulation);
     }
 
-    /** Active and already checked in: the only people who may be drawn. */
+    /** Who may be drawn: active, and TKO always (no check-in needed); everyone else only after checking in. */
     public function scopeEligible(Builder $query): void
     {
-        $query->where('is_active', true)->whereNotNull('attended_at');
+        $query->where('is_active', true)
+            ->where(fn (Builder $q) => $q->where('category', ParticipantCategory::Tko->value)->orWhereNotNull('attended_at'));
     }
 }
