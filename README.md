@@ -62,9 +62,13 @@ badge dan nomor kartu unik per acara.
 2. `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`,
    `php artisan db:seed --force`, `php artisan storage:link`, lalu `php artisan config:cache route:cache view:cache`.
 3. Arahkan document root web server ke folder `public/`.
-4. Realtime: jalankan `php artisan reverb:start` di bawah supervisor/NSSM dan teruskan WebSocket lewat reverse proxy
-   (HTTPS → `wss`). Isi `allowed_origins` di `config/reverb.php` dengan domain Anda. Jika WebSocket tidak tersedia,
-   layar otomatis memakai polling sehingga tetap berfungsi (sedikit lebih lambat).
+4. Realtime (pilih satu di `.env`):
+   * `BROADCAST_CONNECTION=null` — tanpa WebSocket; layar memakai polling (0,5 detik), tetap berfungsi.
+   * `BROADCAST_CONNECTION=pusher` — layanan hosted, cocok untuk hosting bersama (cPanel). Isi `PUSHER_APP_ID`,
+     `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, `PUSHER_APP_CLUSTER` (mis. `ap1`). Hanya sinyal "ada perubahan" yang lewat
+     Pusher, tanpa data peserta. Jika tidak bisa terhubung, layar otomatis kembali ke polling.
+   * `BROADCAST_CONNECTION=reverb` — server WebSocket sendiri di VPS: jalankan `php artisan reverb:start` di bawah
+     supervisor/NSSM, teruskan WebSocket lewat reverse proxy (HTTPS → `wss`), dan isi `allowed_origins` di `config/reverb.php`.
 5. Backup: `mysqldump` terjadwal. Tidak ada lagi file JSON data.
 
 ## Keamanan

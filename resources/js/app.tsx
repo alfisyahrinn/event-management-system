@@ -6,7 +6,11 @@ import { PimStoreProvider } from './store/usePimStore.tsx';
 import { configureEcho } from '@laravel/echo-react';
 
 // The server says whether (and where) a WebSocket server runs; the screens fall back to polling without one.
-function readRealtime(): { key: string; host: string; port: number; scheme: string } | null {
+type Realtime =
+  | { driver: 'reverb'; key: string; host: string; port: number; scheme: string }
+  | { driver: 'pusher'; key: string; cluster: string };
+
+function readRealtime(): Realtime | null {
   try {
     const raw = document.querySelector('meta[name="realtime"]')?.getAttribute('content');
     return raw ? JSON.parse(raw) : null;
@@ -16,7 +20,15 @@ function readRealtime(): { key: string; host: string; port: number; scheme: stri
 }
 const realtime = readRealtime();
 
-if (realtime) {
+if (realtime?.driver === 'pusher') {
+  configureEcho({
+    broadcaster: 'pusher',
+    key: realtime.key,
+    cluster: realtime.cluster,
+    forceTLS: true,
+    enabledTransports: ['ws', 'wss'],
+  });
+} else if (realtime?.driver === 'reverb') {
   configureEcho({
     broadcaster: 'reverb',
     key: realtime.key,

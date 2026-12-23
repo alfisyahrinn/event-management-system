@@ -42,7 +42,9 @@ return [
                 'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
             ],
             'client_options' => [
-                // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
+                // The signal is sent while the operator's request is running: give up fast (screens fall back to polling).
+                'timeout' => 2,
+                'connect_timeout' => 2,
             ],
         ],
 
@@ -60,7 +62,9 @@ return [
                 'useTLS' => env('PUSHER_SCHEME', 'https') === 'https',
             ],
             'client_options' => [
-                // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
+                // The signal is sent while the operator's request is running: give up fast (screens fall back to polling).
+                'timeout' => 2,
+                'connect_timeout' => 2,
             ],
         ],
 
