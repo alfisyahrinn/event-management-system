@@ -146,6 +146,7 @@ interface PimStoreContextValue {
   // Attendance / RFID
   scanRfidCard: (cardNumber: string, deskName?: string) => Promise<RfidScanResult>;
   confirmHatDistribution: (participantId: string) => Promise<Outcome>;
+  deleteAttendance: (recordId: string) => Promise<Outcome>;
   // Users & tokens
   addUser: (user: Omit<UserAccount, 'id' | 'active' | 'lastLoginAt'> & { password?: string }) => Promise<Outcome>;
   updateUserRole: (userId: string, role: UserRole) => Promise<Outcome>;
@@ -655,6 +656,21 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [live, patch],
   );
 
+  const deleteAttendance = useCallback(
+    async (recordId: string): Promise<Outcome> => {
+      const result = await live<{ participant: Participant }>('DELETE', `/live/attendance/${recordId}`);
+      if (failed(result)) return { ok: false, error: result.error };
+      const { participant } = result.data;
+      patch((s) => ({
+        ...s,
+        attendanceRecords: s.attendanceRecords.filter((r) => r.id !== recordId),
+        participants: upsert(s.participants, participant),
+      }));
+      return { ok: true };
+    },
+    [live, patch],
+  );
+
   // ---- users & tokens ------------------------------------------------------------------------------------------------
   const addUser = useCallback(
     (user: Parameters<PimStoreContextValue['addUser']>[0]) => form('post', '/users', snakeKeys({ ...user })),
@@ -731,6 +747,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     resetSimulation,
     scanRfidCard,
     confirmHatDistribution,
+    deleteAttendance,
     addUser,
     updateUserRole,
     updateUser,

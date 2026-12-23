@@ -8,8 +8,10 @@ import {
   MonitorPlay,
   ScanLine,
   Search,
+  Trash2,
   XCircle,
 } from 'lucide-react';
+import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { PIM_LOGO_URL } from '../data/constants.ts';
 import { usePimStore, type RfidScanResult } from '../store/usePimStore.tsx';
 import { audioManager } from '../utils/audioManager.ts';
@@ -17,7 +19,8 @@ import { audioManager } from '../utils/audioManager.ts';
 type AttendanceTab = 'SCAN' | 'MERCHANDISE';
 
 export const AttendancePage: React.FC = () => {
-  const { state, activeEvent, scanRfidCard, confirmHatDistribution } = usePimStore();
+  const { state, activeEvent, permissions, scanRfidCard, confirmHatDistribution, deleteAttendance } = usePimStore();
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [tab, setTab] = useState<AttendanceTab>('SCAN');
   const [cardInput, setCardInput] = useState('');
   const [lastResult, setLastResult] = useState<RfidScanResult | null>(null);
@@ -329,6 +332,7 @@ export const AttendancePage: React.FC = () => {
                     <th className="px-3 py-2.5">Badge</th>
                     <th className="px-3 py-2.5">Kategori</th>
                     <th className="px-4 py-2.5">Topi</th>
+                    {permissions.manageAttendance && <th className="px-4 py-2.5 text-right">Aksi</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -351,12 +355,36 @@ export const AttendancePage: React.FC = () => {
                           <span className="text-slate-400">—</span>
                         )}
                       </td>
+                      {permissions.manageAttendance && (
+                        <td className="px-4 py-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget({ id: a.id, name: a.name })}
+                            className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                            title="Hapus riwayat absen"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           </div>
+          <ConfirmDialog
+            open={deleteTarget !== null}
+            title="Hapus Riwayat Absen?"
+            description={`${deleteTarget?.name ?? ''} akan kembali berstatus belum hadir dan harus scan ulang. Tidak bisa dilakukan kalau peserta sudah masuk undian.`}
+            confirmText="Ya, Hapus"
+            variant="danger"
+            onCancel={() => setDeleteTarget(null)}
+            onConfirm={() => {
+              if (deleteTarget) void deleteAttendance(deleteTarget.id);
+              setDeleteTarget(null);
+            }}
+          />
         </>
       ) : (
         <div className="space-y-4">

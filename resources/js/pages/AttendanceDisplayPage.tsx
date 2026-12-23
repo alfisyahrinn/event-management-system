@@ -57,7 +57,6 @@ export const AttendanceDisplayPage: React.FC = () => {
   };
 
   const bg = ev.settings.stageBackgroundUrl;
-  const isTko = current?.hatEligible;
   const outcome = current?.outcome;
 
   return (
@@ -121,9 +120,7 @@ export const AttendanceDisplayPage: React.FC = () => {
         ) : current ? (
           <div
             key={current.id}
-            className={`animate-pim-ticket-reveal w-full max-w-[80vw] rounded-[3vh] px-[4vw] py-[6vh] text-center shadow-2xl ${
-              isTko ? 'bg-[#009966]' : 'bg-[#0068AC]'
-            }`}
+            className="animate-pim-ticket-reveal w-full max-w-[80vw] rounded-[3vh] bg-[#0068AC] px-[4vw] py-[6vh] text-center shadow-2xl"
           >
             <CheckCircle2 className="mx-auto h-[11vh] w-[11vh]" strokeWidth={2.2} />
             <div className="mt-[2vh] text-[2.4vh] font-semibold uppercase tracking-[0.3em] text-white/85">
@@ -133,12 +130,8 @@ export const AttendanceDisplayPage: React.FC = () => {
             <div className="mt-[1.5vh] font-mono text-[3vh] text-white/90">
               Badge {current.badge} · {current.unitKerja} · {current.category}
             </div>
-            <div
-              className={`mt-[4vh] inline-block rounded-full px-[3vw] py-[1.6vh] text-[4vh] font-extrabold tracking-tight ${
-                isTko ? 'bg-white text-[#007A52]' : 'bg-white/15 text-white'
-              }`}
-            >
-              {isTko ? 'BERHAK MENDAPATKAN TOPI' : 'TERIMA KASIH ATAS KEHADIRAN ANDA'}
+            <div className="mt-[4vh] inline-block rounded-full bg-white/15 px-[3vw] py-[1.6vh] text-[4vh] font-extrabold tracking-tight text-white">
+              TERIMA KASIH ATAS KEHADIRAN ANDA
             </div>
           </div>
         ) : (

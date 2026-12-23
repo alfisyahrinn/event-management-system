@@ -6,9 +6,11 @@ namespace App\Services;
 
 use App\Enums\ActivityCategory;
 use App\Enums\DrawMode;
+use App\Enums\DrawResultStatus;
 use App\Enums\ParticipantCategory;
 use App\Exceptions\BusinessRuleException;
 use App\Models\AttendanceRecord;
+use App\Models\DrawResult;
 use App\Models\Event;
 use App\Models\Participant;
 use App\Models\User;
@@ -78,6 +80,33 @@ final class AttendanceService
         $bare = ltrim($card, '0');
 
         return $bare === '' ? null : $base()->whereRaw("TRIM(LEADING '0' FROM card_number) = ?", [$bare])->first();
+    }
+
+    /** Deletes a check-in. Refused once the person has been drawn, because eligibility (and a fair draw) depended on it. */
+    public function deleteRecord(AttendanceRecord $record, User $actor): Participant
+    {
+        $participant = DB::transaction(function () use ($record, $actor): Participant {
+            $participant = Participant::query()->lockForUpdate()->findOrFail($record->participant_id);
+
+            $drawn = DrawResult::query()->where('participant_id', $participant->id)->forMode(DrawMode::Official)
+                ->whereIn('status', DrawResultStatus::values(DrawResultStatus::blocking()))->exists();
+            if ($drawn) {
+                throw BusinessRuleException::because('Peserta ini sudah masuk undian, riwayat absennya tidak bisa dihapus.');
+            }
+
+            $event = Event::query()->find($record->event_id);
+            $record->delete();
+            $participant->update(['attended_at' => null]);
+
+            $this->logger->log($event, ActivityCategory::Attendance, 'Hapus Riwayat Absen',
+                "Riwayat absen {$participant->name} (Badge {$participant->badge}) dihapus.", actor: $actor);
+
+            return $participant;
+        });
+
+        $this->doorbell->data($participant->event_id, 'attendance');
+
+        return $participant;
     }
 
     /** Marks a TKO participant's hat as handed over. */

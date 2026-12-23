@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Live\AttendanceRecordController;
 use App\Http\Controllers\Live\AttendanceScanController;
 use App\Http\Controllers\Live\AudioController;
 use App\Http\Controllers\Live\DrawController;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'throttle:live'])->group(function (): void {
     Route::post('events/{event}/attendance/scan', AttendanceScanController::class)->middleware('can:manageAttendance')->name('scan');
     Route::post('participants/{participant}/hat', HatController::class)->middleware('can:manageAttendance')->name('hat');
+    Route::delete('attendance/{record}', [AttendanceRecordController::class, 'destroy'])->middleware('can:manageAttendance')->name('attendance.destroy');
 
     Route::middleware('can:runDraw')->group(function (): void {
         Route::post('events/{event}/draws', [DrawController::class, 'store'])->name('draw');

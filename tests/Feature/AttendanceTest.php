@@ -74,6 +74,38 @@ class AttendanceTest extends TestCase
         $this->assertStringNotContainsString('999999999', json_encode($last()));
     }
 
+    public function test_a_check_in_can_be_deleted_until_the_person_has_been_drawn(): void
+    {
+        $this->signIn(UserRole::OperatorAttendance);
+        $event = $this->activeEvent();
+        $p = Participant::factory()->create(['event_id' => $event->id, 'card_number' => '777000111', 'category' => 'TKNO']);
+        $this->scan($event->id, '777000111')->assertOk();
+        $record = AttendanceRecord::query()->where('participant_id', $p->id)->firstOrFail();
+
+        $this->deleteJson("/live/attendance/{$record->id}")->assertOk()->assertJsonPath('participant.attended', false);
+        $this->assertNull($p->refresh()->attended_at);
+        $this->assertDatabaseMissing('attendance_records', ['id' => $record->id]);
+
+        $this->scan($event->id, '777000111')->assertOk()->assertJsonPath('outcome', 'SUCCESS_TKNO'); // can check in again
+        $record = AttendanceRecord::query()->where('participant_id', $p->id)->firstOrFail();
+        $prize = $this->prize($event, 1);
+        $this->signIn();
+        $this->postJson("/live/events/{$event->id}/draws", ['prize_id' => $prize->id, 'slot_index' => 0])->assertOk(); // p is the only eligible person
+
+        $this->deleteJson("/live/attendance/{$record->id}")->assertStatus(422);
+        $this->assertNotNull($p->refresh()->attended_at);
+    }
+
+    public function test_viewer_cannot_delete_a_check_in(): void
+    {
+        $event = $this->activeEvent();
+        $p = Participant::factory()->attended()->create(['event_id' => $event->id]);
+        $record = AttendanceRecord::query()->create(['event_id' => $event->id, 'participant_id' => $p->id, 'checked_in_at' => now(), 'desk_name' => 'A', 'operator_name' => 'x', 'hat_eligible' => false]);
+        $this->signIn(UserRole::Viewer);
+
+        $this->deleteJson("/live/attendance/{$record->id}")->assertForbidden();
+    }
+
     public function test_tkno_card_gets_no_hat(): void
     {
         $this->signIn(UserRole::OperatorAttendance);
