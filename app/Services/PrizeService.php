@@ -14,7 +14,6 @@ use App\Models\Event;
 use App\Models\Prize;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 final class PrizeService
 {
