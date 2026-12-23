@@ -28,6 +28,67 @@ export const AttendancePage: React.FC = () => {
   const [hatFilter, setHatFilter] = useState<'ALL' | 'PENDING' | 'DONE'>('ALL');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const scanRef = useRef<(card: string) => void>(() => {});
+  // Is the desk able to hear the reader? (window active, and nobody typing in another field)
+  const [windowActive, setWindowActive] = useState(() => document.hasFocus());
+  const [otherFieldFocused, setOtherFieldFocused] = useState(false);
+
+  // A USB reader types the number very fast and ends with Enter. Catch that anywhere on the page, so a missed click on
+  // the input costs nothing. Human typing is too slow (gap > 120 ms) and typing inside other fields is left alone.
+  useEffect(() => {
+    if (tab !== 'SCAN') return undefined;
+    let buffer = '';
+    let last = 0;
+
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || (isField(e.target) && e.target !== inputRef.current)) return;
+      if (e.target === inputRef.current) return; // the input and its form handle their own typing
+
+      const now = performance.now();
+      if (e.key === 'Enter') {
+        if (buffer.length >= 6 && /^\d+$/.test(buffer)) {
+          e.preventDefault(); // do not "press" the focused button
+          const card = buffer;
+          buffer = '';
+          scanRef.current(card);
+        }
+        buffer = '';
+        return;
+      }
+      if (/^\d$/.test(e.key)) {
+        if (now - last > 120) buffer = '';
+        buffer += e.key;
+        last = now;
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [tab]);
+
+  useEffect(() => {
+    const onFocus = () => {
+      setWindowActive(true);
+      if (!document.activeElement || document.activeElement === document.body) inputRef.current?.focus();
+    };
+    const onBlur = () => setWindowActive(false);
+    const onFocusIn = (e: FocusEvent) =>
+      setOtherFieldFocused(
+        e.target instanceof HTMLElement &&
+          e.target !== inputRef.current &&
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName),
+      );
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('focusin', onFocusIn);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('focusin', onFocusIn);
+    };
+  }, []);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -107,6 +168,10 @@ export const AttendancePage: React.FC = () => {
     else audioManager.play('rfidError', audio);
 
     inputRef.current?.focus();
+  };
+
+  scanRef.current = (card: string) => {
+    if (deleteTarget === null) void handleScan(card);
   };
 
   const cardBg =
@@ -231,6 +296,20 @@ export const AttendancePage: React.FC = () => {
                 Scan / Cek
               </button>
             </div>
+
+            {windowActive && !otherFieldFocused ? (
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                Siap scan: kartu terbaca walaupun kolom di atas tidak diklik
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
+                <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
+                {windowActive
+                  ? 'Sedang mengetik di kolom lain: kartu belum terbaca. Klik kolom scan di atas.'
+                  : 'Jendela tidak aktif: kartu TIDAK terbaca. Klik di halaman ini.'}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <span>Uji cepat:</span>
