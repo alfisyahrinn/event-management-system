@@ -29,6 +29,12 @@ final class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        // A background refresh (partial reload that does not ask for the toast) must not use up the one-time message.
+        $partial = (string) $request->header('X-Inertia-Partial-Data');
+        if ($partial !== '' && ! str_contains($partial, 'flash') && $request->hasSession()) {
+            $request->session()->reflash();
+        }
+
         return [
             ...parent::share($request),
             'appName' => config('app.name'),

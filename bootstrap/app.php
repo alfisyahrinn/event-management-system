@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureDisplayAccess;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\KeepFlash;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function (): void {
             // JSON endpoints used by the live screens (scan, draw, stage commands). Session + CSRF like web.
-            Route::middleware('web')->prefix('live')->name('live.')->group(base_path('routes/live.php'));
+            Route::middleware(['web', KeepFlash::class])->prefix('live')->name('live.')->group(base_path('routes/live.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

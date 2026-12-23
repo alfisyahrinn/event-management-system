@@ -204,12 +204,6 @@ export function cardFront({ name, badge, dept, prize, slot }, logos = null, c = 
   const st = sx + (W - sx) / 2;
   g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = `700 34px ${FONT}`; g.letterSpacing = '8px'; g.fillText('SLOT', st, 420);
   g.letterSpacing = '0px'; g.fillStyle = '#FFDA55'; g.font = `800 150px ${FONT}`; g.fillText(`#${slot}`, st, 580);
-  // holographic security square (plastic-card detail)
-  const hx = 110, hy = H - 250, hg = g.createLinearGradient(hx, hy, hx + 150, hy + 120);
-  ['#7ef9ff', '#9b5cff', '#ff7ae0', '#ffe873', '#7dffb2'].forEach((col, i) => hg.addColorStop(i / 4, col));
-  g.fillStyle = hg; roundRect(g, hx, hy, 150, 120, 18); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 3; g.stroke();
-  g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `800 34px ${FONT}`; g.fillText('PIM', hx + 75, hy + 72);
   return c;
 }
 export function cardBack(logos = null, c = canvas(1600, 1008)[0]) {
