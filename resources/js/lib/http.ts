@@ -22,13 +22,15 @@ export function failed<T>(result: ApiResult<T>): result is ApiFailure {
 // The app may live in a sub-folder (https://host/lucky-draw). The server tells us which one in a <meta> tag.
 export const BASE_PATH: string = (document.querySelector('meta[name="app-base"]')?.getAttribute('content') ?? '').replace(/\/$/, '');
 
-/** "/events" -> "/lucky-draw/events". Full URLs, data: URLs and already-prefixed paths are left alone. */
+/**
+ * "/events" -> "/lucky-draw/events". Only for paths written in the code; full URLs and data: URLs are left alone.
+ * Always adds the prefix once (no "already prefixed?" guess): the folder may share its name with a route, e.g. /lucky-draw/control.
+ */
 export function withBase(path: string): string {
-  if (!BASE_PATH || !path.startsWith('/') || path.startsWith('//')) return path;
-  return path === BASE_PATH || path.startsWith(`${BASE_PATH}/`) ? path : BASE_PATH + path;
+  return BASE_PATH && path.startsWith('/') && !path.startsWith('//') ? BASE_PATH + path : path;
 }
 
-/** "/lucky-draw/events" -> "/events" (for comparing with the menu paths). */
+/** "/lucky-draw/events" -> "/events" (for comparing a page URL with the menu paths). */
 export function stripBase(path: string): string {
   return BASE_PATH && (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`)) ? path.slice(BASE_PATH.length) || '/' : path;
 }

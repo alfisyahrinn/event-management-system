@@ -9,7 +9,7 @@
         <meta property="og:type" content="website">
         <meta name="app-base" content="{{ request()->getBasePath() }}">
         {{-- WebSocket settings are read at runtime from the server, so one build works on every machine. Empty = no WebSocket (polling). --}}
-        <meta name="realtime" content="{{ config('broadcasting.default') === 'reverb' ? json_encode(['key' => config('broadcasting.connections.reverb.key'), 'host' => config('broadcasting.connections.reverb.options.host'), 'port' => (int) config('broadcasting.connections.reverb.options.port'), 'scheme' => config('broadcasting.connections.reverb.options.scheme')]) : '' }}">
+        <meta name="realtime" content="{{ config('broadcasting.default') === 'reverb' && config('broadcasting.connections.reverb.key') && config('broadcasting.connections.reverb.options.host') ? json_encode(['key' => config('broadcasting.connections.reverb.key'), 'host' => config('broadcasting.connections.reverb.options.host'), 'port' => (int) config('broadcasting.connections.reverb.options.port'), 'scheme' => config('broadcasting.connections.reverb.options.scheme')]) : '' }}">
         <link rel="icon" href="{{ asset('assets/aistudio/image_1a5152ea.png') }}">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
