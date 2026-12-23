@@ -24,6 +24,7 @@ final class StoreUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'role' => ['required', Rule::enum(UserRole::class)],
             'unit' => ['nullable', 'string', 'max:100'],
+            'password' => ['nullable', 'string', 'min:8', 'max:72'],
         ];
     }
 

@@ -146,7 +146,7 @@ interface PimStoreContextValue {
   scanRfidCard: (cardNumber: string, deskName?: string) => Promise<RfidScanResult>;
   confirmHatDistribution: (participantId: string) => Promise<Outcome>;
   // Users & tokens
-  addUser: (user: Omit<UserAccount, 'id' | 'active' | 'lastLoginAt'>) => Promise<Outcome>;
+  addUser: (user: Omit<UserAccount, 'id' | 'active' | 'lastLoginAt'> & { password?: string }) => Promise<Outcome>;
   updateUserRole: (userId: string, role: UserRole) => Promise<Outcome>;
   updateUser: (userId: string, user: Omit<UserAccount, 'id' | 'active' | 'lastLoginAt'>) => Promise<Outcome>;
   resetUserPassword: (userId: string) => Promise<Outcome>;

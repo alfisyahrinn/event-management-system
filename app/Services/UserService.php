@@ -17,14 +17,15 @@ final class UserService
     public function __construct(private readonly ActivityLogger $logger) {}
 
     /**
-     * Creates an account with a random temporary password, returned once so the admin can pass it on.
+     * Creates an account. Uses the password the admin typed, or a random temporary one (returned once) when left empty.
      *
-     * @param  array{name: string, username: string, email: string, role: string, unit?: ?string}  $data
-     * @return array{user: User, password: string}
+     * @param  array{name: string, username: string, email: string, role: string, unit?: ?string, password?: ?string}  $data
+     * @return array{user: User, password: ?string, generated: bool}
      */
     public function create(array $data, ?Event $event): array
     {
-        $password = Str::password(12, symbols: false);
+        $typed = $data['password'] ?? null;
+        $password = $typed ?: Str::password(12, symbols: false);
 
         $user = DB::transaction(function () use ($data, $password, $event): User {
             $user = User::create([
@@ -43,7 +44,7 @@ final class UserService
             return $user;
         });
 
-        return ['user' => $user, 'password' => $password];
+        return ['user' => $user, 'password' => $password, 'generated' => ! $typed];
     }
 
     public function updateRole(User $user, UserRole $role, ?Event $event): User

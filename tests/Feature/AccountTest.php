@@ -64,6 +64,26 @@ class AccountTest extends TestCase
         $this->post('/login', ['username' => 'budi', 'password' => $m[1]])->assertRedirect('/dashboard');
     }
 
+    public function test_create_uses_the_typed_password_or_generates_one(): void
+    {
+        $this->signIn();
+        $this->activeEvent();
+
+        $this->post('/users', $this->body(['username' => 'ketik', 'email' => 'ketik@pim.test', 'password' => 'rahasia123']))
+            ->assertSessionHas('toast.title', 'Pengguna ditambahkan');
+        $this->assertStringNotContainsString('rahasia123', (string) session('toast.message'));
+        $this->post('/logout');
+        $this->post('/login', ['username' => 'ketik', 'password' => 'rahasia123'])->assertRedirect('/dashboard');
+        $this->post('/logout');
+
+        $this->signIn();
+        $this->post('/users', $this->body(['username' => 'acak', 'email' => 'acak@pim.test']));
+        $this->assertStringContainsString('password sementara', (string) session('toast.message'));
+
+        $this->post('/users', $this->body(['username' => 'pendek', 'email' => 'pendek@pim.test', 'password' => '123']))
+            ->assertSessionHasErrors('password');
+    }
+
     public function test_only_super_admin_can_manage_accounts(): void
     {
         $this->signIn(UserRole::AdminEvent);

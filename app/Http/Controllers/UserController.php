@@ -24,11 +24,13 @@ final class UserController extends Controller
 
     public function store(StoreUserRequest $request): RedirectResponse
     {
-        ['user' => $user, 'password' => $password] = $this->users->create($request->validated(), $this->events->active());
+        ['user' => $user, 'password' => $password, 'generated' => $generated] = $this->users->create($request->validated(), $this->events->active());
 
         return back()->with('toast', Toast::success(
             'Pengguna ditambahkan',
-            "{$user->name} — password sementara: {$password} (catat sekarang, tidak akan ditampilkan lagi)",
+            $generated
+                ? "{$user->name} — password sementara: {$password} (catat sekarang, tidak akan ditampilkan lagi)"
+                : "{$user->name} — login dengan password yang Anda isi.",
         ));
     }
 

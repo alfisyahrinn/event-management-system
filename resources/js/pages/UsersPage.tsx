@@ -26,6 +26,7 @@ export const UsersPage: React.FC = () => {
     email: '',
     role: 'SUPER_ADMIN' as UserRole,
     unit: 'SDM & Umum',
+    password: '',
   });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [resetTarget, setResetTarget] = useState<{ id: string; name: string } | null>(null);
@@ -44,12 +45,12 @@ export const UsersPage: React.FC = () => {
   const closeModal = () => {
     setModalOpen(false);
     setEditingId(null);
-    setForm({ name: '', username: '', email: '', role: 'SUPER_ADMIN', unit: 'SDM & Umum' });
+    setForm({ name: '', username: '', email: '', role: 'SUPER_ADMIN', unit: 'SDM & Umum', password: '' });
   };
 
   const openEdit = (u: (typeof state.users)[number]) => {
     setEditingId(u.id);
-    setForm({ name: u.name, username: u.username, email: u.email, role: u.role, unit: u.unit });
+    setForm({ name: u.name, username: u.username, email: u.email, role: u.role, unit: u.unit, password: '' });
     setModalOpen(true);
   };
 
@@ -319,6 +320,21 @@ export const UsersPage: React.FC = () => {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
+              {!editingId && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Password</label>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    placeholder="Kosongkan untuk dibuatkan password acak"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <p className="mt-1 text-[11px] text-slate-500">Minimal 8 karakter.</p>
+                </div>
+              )}
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
