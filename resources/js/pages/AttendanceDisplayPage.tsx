@@ -100,7 +100,6 @@ export const AttendanceDisplayPage: React.FC = () => {
           >
             <XCircle className="mx-auto h-[12vh] w-[12vh]" strokeWidth={2.2} />
             <div className="mt-[3vh] text-[7vh] font-extrabold leading-tight">KARTU TIDAK TERDAFTAR</div>
-            <div className="mt-[2vh] text-[3vh] text-white/90">Silakan hubungi panitia di meja registrasi</div>
           </div>
         ) : current && outcome === 'DUPLICATE' ? (
           <div
