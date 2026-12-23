@@ -156,4 +156,29 @@ final class ParticipantService
             throw BusinessRuleException::because("Card Number {$card} sudah digunakan peserta lain.", 'card_number');
         }
     }
+
+    /**
+     * Removes every real participant of the event (simulation people stay), together with their check-ins.
+     * Refused once anybody has been drawn: results must keep pointing at a person.
+     *
+     * @return array{participants: int, checkIns: int}
+     */
+    public function deleteAll(Event $event): array
+    {
+        return DB::transaction(function () use ($event): array {
+            if (DrawResult::query()->where('event_id', $event->id)->forMode(DrawMode::Official)->exists()) {
+                throw BusinessRuleException::because('Sudah ada hasil undian resmi. Reset hasil undian dulu sebelum menghapus semua peserta.');
+            }
+
+            $people = Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Official);
+            $checkIns = $event->attendanceRecords()->count();
+            $count = $people->count();
+            $people->delete(); // check-ins go with them (foreign key cascade)
+
+            $this->logger->log($event, ActivityCategory::Participant, 'Hapus Semua Peserta',
+                "Menghapus {$count} peserta dan {$checkIns} catatan absen dari \"{$event->name}\".");
+
+            return ['participants' => $count, 'checkIns' => $checkIns];
+        });
+    }
 }

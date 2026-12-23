@@ -16,7 +16,7 @@ final class ParticipantImportService
     public function __construct(private readonly ActivityLogger $logger) {}
 
     /**
-     * @param  list<array{name: string, badge: string, unit_kerja: string, card_number?: ?string, category: string}>  $rows
+     * @param  list<array{name: string, badge: string, unit_kerja: string, card_number?: ?string, category: string, eligible?: ?bool}>  $rows
      * @param  'SKIP'|'UPDATE'  $strategy
      * @return array{inserted: int, updated: int, skipped: int}
      */
@@ -53,6 +53,8 @@ final class ParticipantImportService
                             'unit_kerja' => trim($row['unit_kerja']),
                             'card_number' => $card,
                             'category' => $row['category'],
+                            // "Eligible" is the participant's active flag; only touched when the file has that column
+                            ...(isset($row['eligible']) ? ['is_active' => (bool) $row['eligible']] : []),
                         ]);
                         $updated++;
                     } else {
@@ -68,7 +70,7 @@ final class ParticipantImportService
                         'unit_kerja' => trim($row['unit_kerja']),
                         'card_number' => $card,
                         'category' => $row['category'],
-                        'is_active' => true,
+                        'is_active' => (bool) ($row['eligible'] ?? true),
                         'created_at' => $now,
                         'updated_at' => $now,
                     ];

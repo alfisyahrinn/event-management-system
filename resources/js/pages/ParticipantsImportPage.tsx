@@ -27,6 +27,7 @@ export const ParticipantsImportPage: React.FC = () => {
     unitKerja: '',
     cardNumber: '',
     category: '',
+    eligible: '',
   });
   const [strategy, setStrategy] = useState<'SKIP' | 'UPDATE'>('SKIP');
   const [progress, setProgress] = useState<number | null>(null);
@@ -92,6 +93,7 @@ export const ParticipantsImportPage: React.FC = () => {
           unitKerja: r.unitKerja,
           cardNumber: r.cardNumber,
           category: r.category as ParticipantCategory,
+          eligible: r.eligible,
         })),
         strategy,
       );
@@ -162,7 +164,7 @@ export const ParticipantsImportPage: React.FC = () => {
           {fileName ? `File dimuat: ${fileName}` : 'Seret & lepas file Excel (.xlsx / .csv) di sini'}
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Atau klik untuk memilih file dari komputer Anda. Kolom wajib: Nama, Badge, Unit Kerja, Kategori (TKO/TKNO/Magang).
+          Atau klik untuk memilih file dari komputer Anda. Kolom wajib: Nama, Badge, Unit Kerja, Kategori (TKO/TKNO/Magang). Kolom Eligible (Ya/Tidak) opsional; kosong dianggap Ya.
         </p>
       </div>
 
@@ -171,7 +173,7 @@ export const ParticipantsImportPage: React.FC = () => {
           {/* Column Mapping */}
           <div className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold text-[#102A43] mb-3">Pemetaan Kolom Otomatis</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
               {(
                 [
                   ['no', 'No'],
@@ -180,6 +182,7 @@ export const ParticipantsImportPage: React.FC = () => {
                   ['unitKerja', 'Unit Kerja *'],
                   ['cardNumber', 'Card Number'],
                   ['category', 'Kategori *'],
+                  ['eligible', 'Eligible (Ya/Tidak)'],
                 ] as const
               ).map(([key, label]) => (
                 <div key={key}>

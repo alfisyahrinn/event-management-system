@@ -26,6 +26,7 @@ final class ImportParticipantsRequest extends FormRequest
             'rows.*.unit_kerja' => ['required', 'string', 'max:120'],
             'rows.*.card_number' => ['nullable', 'string', 'max:32'],
             'rows.*.category' => ['required', Rule::enum(ParticipantCategory::class)],
+            'rows.*.eligible' => ['nullable', 'boolean'], // absent = Ya (new rows) / unchanged (existing rows)
         ];
     }
 }

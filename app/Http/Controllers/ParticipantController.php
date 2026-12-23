@@ -8,10 +8,14 @@ use App\Http\Requests\BulkParticipantRequest;
 use App\Http\Requests\StoreParticipantRequest;
 use App\Http\Requests\UpdateParticipantRequest;
 use App\Models\Participant;
+use App\Services\AttendanceService;
+use App\Services\Doorbell;
 use App\Services\EventService;
 use App\Services\ParticipantService;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 final class ParticipantController extends Controller
 {
@@ -46,6 +50,18 @@ final class ParticipantController extends Controller
         $this->participants->delete($participant);
 
         return back()->with('toast', Toast::success('Peserta berhasil dihapus'));
+    }
+
+    public function destroyAll(Request $request): RedirectResponse
+    {
+        $request->validate(['confirm' => ['required', 'in:HAPUS SEMUA']]);
+
+        $event = $this->events->active();
+        $gone = $this->participants->deleteAll($event);
+        Cache::forget(AttendanceService::lastScanKey($event->id));
+        app(Doorbell::class)->data($event->id, 'participants');
+
+        return back()->with('toast', Toast::success('Semua peserta dihapus', "{$gone['participants']} peserta dan {$gone['checkIns']} catatan absen. Silakan import ulang."));
     }
 
     public function bulk(BulkParticipantRequest $request): RedirectResponse

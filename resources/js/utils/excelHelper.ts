@@ -9,6 +9,8 @@ export interface ParsedImportRow {
   unitKerja: string;
   cardNumber: string;
   category: string;
+  /** undefined = the file has no Eligible column */
+  eligible?: boolean;
   errors: string[];
   status: 'VALID_NEW' | 'DUPLICATE_EXISTING' | 'INVALID';
 }
@@ -55,6 +57,7 @@ export function guessColumnMapping(headers: string[]) {
     unitKerja: find(['unit', 'departemen', 'divisi', 'bagian']),
     cardNumber: find(['card', 'rfid', 'kartu']),
     category: find(['kategori', 'category', 'jenis', 'tipe']),
+    eligible: find(['eligible', 'ikut undian', 'lucky draw']),
   };
 }
 
@@ -67,6 +70,7 @@ export function validateImportRows(
     unitKerja: string;
     cardNumber: string;
     category: string;
+    eligible: string;
   },
   existingParticipants: Participant[],
 ): ParsedImportRow[] {
@@ -85,6 +89,11 @@ export function validateImportRows(
     const unitKerja = cleanTextCell(row[mapping.unitKerja]);
     const cardNumber = cleanTextCell(row[mapping.cardNumber]);
     const rawCat = cleanTextCell(row[mapping.category]).toUpperCase();
+    // "Eligible" = takes part in the draw (the participant's active flag). Blank means Ya.
+    const rawEligible = mapping.eligible ? cleanTextCell(row[mapping.eligible]).toLowerCase() : '';
+    const saysNo = ['tidak', 't', 'no', 'n', '0', 'false', 'tdk'].includes(rawEligible);
+    const saysYes = rawEligible === '' || ['ya', 'y', 'yes', '1', 'true', 'eligible'].includes(rawEligible);
+    const eligible = mapping.eligible ? !saysNo : undefined;
     const errors: string[] = [];
 
     if (!name) errors.push('Nama wajib diisi');
@@ -93,6 +102,8 @@ export function validateImportRows(
     if (rawCat !== 'TKO' && rawCat !== 'TKNO' && rawCat !== 'MAGANG') {
       errors.push('Kategori harus TKO, TKNO atau Magang');
     }
+
+    if (mapping.eligible && !saysNo && !saysYes) errors.push('Eligible harus Ya atau Tidak');
 
     if (badge && seenBadges.has(badge)) {
       errors.push(`Badge duplikat di file (${badge})`);
@@ -115,6 +126,7 @@ export function validateImportRows(
         badge,
         unitKerja,
         cardNumber,
+        eligible,
         category: rawCat,
         errors,
         status: 'INVALID',
@@ -130,6 +142,7 @@ export function validateImportRows(
           badge,
           unitKerja,
           cardNumber,
+          eligible,
           category: rawCat as ParticipantCategory,
           errors: [`Card Number sudah terdaftar pada peserta lain (${cardNumber})`],
           status: 'INVALID',
@@ -142,6 +155,7 @@ export function validateImportRows(
         badge,
         unitKerja,
         cardNumber,
+        eligible,
         category: rawCat as ParticipantCategory,
         errors: [] as string[],
         status: 'DUPLICATE_EXISTING',
@@ -155,6 +169,7 @@ export function validateImportRows(
       badge,
       unitKerja,
       cardNumber,
+      eligible,
       category: rawCat as ParticipantCategory,
       errors: [] as string[],
       status: 'VALID_NEW',
@@ -183,6 +198,7 @@ export function downloadParticipantTemplate() {
       'Unit Kerja': 'Produksi',
       'Card Number': '0009876543',
       Kategori: 'TKO',
+      Eligible: 'Ya',
     },
     {
       No: 2,
@@ -191,6 +207,7 @@ export function downloadParticipantTemplate() {
       'Unit Kerja': 'Teknik & Pemeliharaan',
       'Card Number': '0009876544',
       Kategori: 'TKNO',
+      Eligible: 'Tidak',
     },
     {
       No: 3,
@@ -199,10 +216,11 @@ export function downloadParticipantTemplate() {
       'Unit Kerja': 'Keuangan & Akuntansi',
       'Card Number': '0009876545',
       Kategori: 'TKO',
+      Eligible: 'Ya',
     },
   ];
   const ws = XLSX.utils.json_to_sheet(sample);
-  ws['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 14 }, { wch: 26 }, { wch: 18 }, { wch: 12 }];
+  ws['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 14 }, { wch: 26 }, { wch: 18 }, { wch: 12 }, { wch: 12 }];
   forceTextColumns(ws, ['C', 'E'], sample.length);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Template Peserta');
@@ -247,7 +265,7 @@ export function exportParticipantsExcel(
       base['Card Number'] = p.cardNumber;
     }
     base.Kategori = p.category;
-    base.Status = p.active ? 'Aktif' : 'Nonaktif';
+    base.Eligible = p.active ? 'Ya' : 'Tidak';
     base.Kehadiran = p.attended ? 'Hadir' : 'Belum Hadir';
     if (includeDrawStatus) base['Status Undian'] = win ? `${win.status} (${win.prizeTierName} - ${win.prizeProductName})` : 'Eligible';
     return base;
@@ -255,7 +273,7 @@ export function exportParticipantsExcel(
   const ws = XLSX.utils.json_to_sheet(data);
   forceTextColumns(ws, includeCardNumber ? ['C', 'E'] : ['C'], data.length);
   ws['!cols'] = includeCardNumber
-    ? [{ wch: 6 }, { wch: 26 }, { wch: 14 }, { wch: 26 }, { wch: 18 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 30 }]
+    ? [{ wch: 6 }, { wch: 26 }, { wch: 14 }, { wch: 26 }, { wch: 18 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 30 }]
     : [{ wch: 6 }, { wch: 26 }, { wch: 14 }, { wch: 26 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 30 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Peserta');
