@@ -14,6 +14,7 @@ use App\Models\Participant;
 use App\Models\User;
 use App\Support\ScanResult;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /** RFID check-in and hat handover. Safe when several desks scan at once. */
@@ -30,13 +31,7 @@ final class AttendanceService
 
         $result = DB::transaction(function () use ($event, $card, $deskName, $operator): ScanResult {
             // The row lock serialises two scans of the same card; the unique index is the second safety net.
-            $participant = $card === '' ? null : Participant::query()
-                ->where('event_id', $event->id)
-                ->inPool(DrawMode::Official)
-                ->where('card_number', $card)
-                ->lockForUpdate()
-                ->with('attendance')
-                ->first();
+            $participant = $card === '' ? null : $this->findByCard($event, $card);
 
             if ($participant === null) {
                 return ScanResult::notFound('Kartu '.($card === '' ? '(kosong)' : $card).' tidak terdaftar pada acara aktif.');
@@ -55,11 +50,34 @@ final class AttendanceService
             return ScanResult::success($participant, $record);
         });
 
-        if ($result->isSuccess()) {
-            $this->doorbell->data($event->id, 'attendance');
-        }
+        // Every outcome is shown on the front-of-house monitor (not only successes), so the screens must refresh for all of them.
+        Cache::put(self::lastScanKey($event->id), $result->publicSummary(), now()->addHours(12));
+        $this->doorbell->data($event->id, 'attendance');
 
         return $result;
+    }
+
+    public static function lastScanKey(int $eventId): string
+    {
+        return "pim:last-scan:{$eventId}";
+    }
+
+    /**
+     * Spreadsheets drop the leading zero of card numbers (0491772648 -> 491772648), while the reader sends all digits.
+     * An exact match wins; otherwise cards are compared without their leading zeros.
+     */
+    private function findByCard(Event $event, string $card): ?Participant
+    {
+        $base = fn () => Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Official)->lockForUpdate()->with('attendance');
+
+        $exact = $base()->where('card_number', $card)->first();
+        if ($exact !== null) {
+            return $exact;
+        }
+
+        $bare = ltrim($card, '0');
+
+        return $bare === '' ? null : $base()->whereRaw("TRIM(LEADING '0' FROM card_number) = ?", [$bare])->first();
     }
 
     /** Marks a TKO participant's hat as handed over. */

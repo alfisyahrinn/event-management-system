@@ -7,7 +7,9 @@ use App\Models\AttendanceRecord;
 use App\Models\Event;
 use App\Models\Participant;
 use App\Services\AttendanceService;
+use App\Services\Doorbell;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class AttendanceTest extends TestCase
@@ -34,6 +36,42 @@ class AttendanceTest extends TestCase
         $this->assertSame($user->name, $json['record']['operatorName']);
         $this->assertTrue($json['record']['hatEligible']);
         $this->assertNotNull($p->refresh()->attended_at);
+    }
+
+    public function test_card_is_found_even_when_a_leading_zero_is_missing_on_either_side(): void
+    {
+        $this->signIn(UserRole::OperatorAttendance);
+        $event = $this->activeEvent();
+        $lost = Participant::factory()->create(['event_id' => $event->id, 'card_number' => '491772648', 'category' => 'TKNO']);   // Excel dropped the 0
+        $kept = Participant::factory()->create(['event_id' => $event->id, 'card_number' => '0551524564', 'category' => 'TKNO']);
+
+        $this->scan($event->id, '0491772648')->assertOk()->assertJsonPath('outcome', 'SUCCESS_TKNO');   // reader sends the 0
+        $this->scan($event->id, '551524564')->assertOk()->assertJsonPath('outcome', 'SUCCESS_TKNO');   // reader without it
+        $this->assertNotNull($lost->refresh()->attended_at);
+        $this->assertNotNull($kept->refresh()->attended_at);
+
+        $this->scan($event->id, '0000000000')->assertOk()->assertJsonPath('outcome', 'NOT_FOUND');
+    }
+
+    public function test_every_scan_outcome_is_published_for_the_monitor_without_a_card_number(): void
+    {
+        $this->signIn(UserRole::OperatorAttendance);
+        $event = $this->activeEvent();
+        Participant::factory()->create(['event_id' => $event->id, 'card_number' => '123456789', 'name' => 'Alfi', 'category' => 'TKNO']);
+        $last = fn () => Cache::get(AttendanceService::lastScanKey($event->id));
+
+        $this->scan($event->id, '123456789');
+        $this->assertSame('SUCCESS_TKNO', $last()['outcome']);
+
+        $this->scan($event->id, '123456789');
+        $this->assertSame('DUPLICATE', $last()['outcome']);
+        $this->assertSame('Alfi', $last()['name']);
+
+        $before = Doorbell::dataVersion($event->id);
+        $this->scan($event->id, '999999999');
+        $this->assertSame('NOT_FOUND', $last()['outcome']);
+        $this->assertGreaterThan($before, Doorbell::dataVersion($event->id), 'screens must reload for a failed scan too');
+        $this->assertStringNotContainsString('999999999', json_encode($last()));
     }
 
     public function test_tkno_card_gets_no_hat(): void

@@ -7,6 +7,7 @@ namespace App\Support;
 use App\Enums\ParticipantCategory;
 use App\Models\AttendanceRecord;
 use App\Models\Participant;
+use Illuminate\Support\Str;
 
 /** Outcome of one RFID scan, in the same shape the attendance screen already understands. */
 final readonly class ScanResult
@@ -46,6 +47,26 @@ final readonly class ScanResult
     public static function notFound(string $message): self
     {
         return new self(self::NOT_FOUND, $message);
+    }
+
+    /**
+     * What the public monitor may show about this scan: no card number, ever.
+     *
+     * @return array<string, mixed>
+     */
+    public function publicSummary(): array
+    {
+        return [
+            'id' => (string) Str::uuid(),
+            'outcome' => $this->outcome,
+            'message' => $this->outcome === self::NOT_FOUND ? 'KARTU TIDAK TERDAFTAR' : $this->message,
+            'name' => $this->participant?->name,
+            'badge' => $this->participant?->badge,
+            'unitKerja' => $this->participant?->unit_kerja,
+            'category' => $this->participant?->category->value,
+            'hatEligible' => $this->outcome === self::SUCCESS_TKO,
+            'at' => now()->toIso8601ZuluString(),
+        ];
     }
 
     public function isSuccess(): bool

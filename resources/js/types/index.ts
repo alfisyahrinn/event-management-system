@@ -267,6 +267,19 @@ export interface AttendanceRecord {
   hatDistributedAt?: string;
 }
 
+/** The latest RFID tap of any outcome, for the public monitor (never carries a card number). */
+export interface LastScan {
+  id: string;
+  outcome: 'SUCCESS_TKO' | 'SUCCESS_TKNO' | 'DUPLICATE' | 'NOT_FOUND';
+  message: string;
+  name: string | null;
+  badge: string | null;
+  unitKerja: string | null;
+  category: ParticipantCategory | null;
+  hatEligible: boolean;
+  at: string;
+}
+
 export interface PimAppState {
   version: number;
   currentUser: UserAccount | null;
@@ -280,6 +293,7 @@ export interface PimAppState {
   drawResults: DrawResult[]; // Official results
   simulationResults: DrawResult[]; // Isolated simulation results
   attendanceRecords: AttendanceRecord[];
+  lastScan?: LastScan | null;
   activityLogs: ActivityLog[];
   activeDrawMode: DrawMode;
   stageState: StageState;

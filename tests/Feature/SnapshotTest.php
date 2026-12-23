@@ -47,7 +47,7 @@ class SnapshotTest extends TestCase
 
         $expected = [
             'version', 'events', 'activeEventId', 'participants', 'simulationParticipants', 'prizes', 'drawResults',
-            'simulationResults', 'attendanceRecords', 'activeDrawMode', 'stageState', 'connectedStages', 'lastSyncedAt',
+            'simulationResults', 'attendanceRecords', 'lastScan', 'activeDrawMode', 'stageState', 'connectedStages', 'lastSyncedAt',
             'currentUser', 'users', 'stageTokens', 'activityLogs', 'permissions',
             'dataVersion', // added later for polling screens (see Doorbell::dataVersion)
         ];

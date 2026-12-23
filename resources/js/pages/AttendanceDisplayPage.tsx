@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { CheckCircle2, Maximize2, Minimize2, ScanLine } from 'lucide-react';
+import { CheckCircle2, Maximize2, Minimize2, ScanLine, ShieldAlert, XCircle } from 'lucide-react';
 import { PIM_LOGO_URL } from '../data/constants.ts';
 import { usePimStore, useStageToken } from '../store/usePimStore.tsx';
-import type { AttendanceRecord } from '../types/index.ts';
+import type { LastScan } from '../types/index.ts';
 
 const SHOW_MS = 7000;
 
@@ -28,10 +28,10 @@ export const AttendanceDisplayPage: React.FC = () => {
   const participants = state.participants.filter((p) => p.eventId === ev.id && p.active);
   const attendedCount = participants.filter((p) => p.attended).length;
 
-  // Show only check-ins that arrive after the page opened (synced from the operator's scan desk).
+  // Every tap is shown (new check-in, already checked in, unknown card), but only taps that happen after this page opened.
   const seenIdRef = useRef<string | null | undefined>(undefined);
-  const [current, setCurrent] = useState<AttendanceRecord | null>(null);
-  const latest = records[0] || null;
+  const [current, setCurrent] = useState<LastScan | null>(null);
+  const latest = state.lastScan ?? null;
 
   useEffect(() => {
     if (seenIdRef.current === undefined) {
@@ -58,6 +58,7 @@ export const AttendanceDisplayPage: React.FC = () => {
 
   const bg = ev.settings.stageBackgroundUrl;
   const isTko = current?.hatEligible;
+  const outcome = current?.outcome;
 
   return (
     <div
@@ -93,7 +94,31 @@ export const AttendanceDisplayPage: React.FC = () => {
 
       {/* Main */}
       <main className="flex-1 flex items-center justify-center px-[4vw]">
-        {current ? (
+        {current && outcome === 'NOT_FOUND' ? (
+          <div
+            key={current.id}
+            className="animate-pim-ticket-reveal w-full max-w-[80vw] rounded-[3vh] bg-[#C0392B] px-[4vw] py-[8vh] text-center shadow-2xl"
+          >
+            <XCircle className="mx-auto h-[12vh] w-[12vh]" strokeWidth={2.2} />
+            <div className="mt-[3vh] text-[7vh] font-extrabold leading-tight">KARTU TIDAK TERDAFTAR</div>
+            <div className="mt-[2vh] text-[3vh] text-white/90">Silakan hubungi panitia di meja registrasi</div>
+          </div>
+        ) : current && outcome === 'DUPLICATE' ? (
+          <div
+            key={current.id}
+            className="animate-pim-ticket-reveal w-full max-w-[80vw] rounded-[3vh] bg-[#B7791F] px-[4vw] py-[6vh] text-center shadow-2xl"
+          >
+            <ShieldAlert className="mx-auto h-[11vh] w-[11vh]" strokeWidth={2.2} />
+            <div className="mt-[2vh] text-[2.4vh] font-semibold uppercase tracking-[0.3em] text-white/85">Perhatian</div>
+            <div className="mt-[1vh] text-[8vh] font-extrabold leading-tight">{current.name}</div>
+            <div className="mt-[1.5vh] font-mono text-[3vh] text-white/90">
+              Badge {current.badge} · {current.unitKerja} · {current.category}
+            </div>
+            <div className="mt-[4vh] inline-block rounded-full bg-white px-[3vw] py-[1.6vh] text-[4vh] font-extrabold tracking-tight text-[#8A5A12]">
+              SUDAH MELAKUKAN ABSENSI
+            </div>
+          </div>
+        ) : current ? (
           <div
             key={current.id}
             className={`animate-pim-ticket-reveal w-full max-w-[80vw] rounded-[3vh] px-[4vw] py-[6vh] text-center shadow-2xl ${

@@ -28,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Builds the data the screens read: everything about one event, in the shape the React screens already use.
@@ -126,6 +127,7 @@ final class PimSnapshotService
                 AttendanceRecord::query()->where('event_id', $event->id)->with('participant')
                     ->orderByDesc('checked_in_at')->when($attendanceLimit, fn ($q, int $n) => $q->limit($n))->get(),
             ), $request),
+            'lastScan' => Cache::get(AttendanceService::lastScanKey($event->id)),
             'activeDrawMode' => $stageState->mode->value,
             'stageState' => (new StageStateResource($stageState))->resolve($request),
             'connectedStages' => $this->tokens->connected($event)->map(fn ($h): array => [
