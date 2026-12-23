@@ -412,19 +412,17 @@ export const WinnersPage: React.FC = () => {
               <table className="w-full border-collapse text-[11px]">
                 <thead>
                   <tr className="bg-[#004B87] text-white">
-                    <th className="border border-[#003561] px-2 py-2 w-10 text-center">No</th>
-                    <th className="border border-[#003561] px-2 py-2 w-44 text-left">Hadiah</th>
-                    <th className="border border-[#003561] px-2 py-2 w-24 text-center">No. Badge</th>
-                    <th className="border border-[#003561] px-2.5 py-2 text-left">Nama Lengkap</th>
-                    <th className="border border-[#003561] px-2 py-2 text-left">Unit Kerja</th>
-                    <th className="border border-[#003561] px-2 py-2 w-16 text-center">Kategori</th>
-                    <th className="border border-[#003561] px-2 py-2 w-24 text-center">Waktu Undi</th>
-                    <th className="border border-[#003561] px-2 py-2 w-36 text-center">Tanda Tangan</th>
+                    <th className="border border-white px-2 py-2 w-10 text-center">No</th>
+                    <th className="border border-white px-2 py-2 w-44 text-left">Hadiah</th>
+                    <th className="border border-white px-2 py-2 w-24 text-center">No. Badge</th>
+                    <th className="border border-white px-2.5 py-2 text-left">Nama Lengkap</th>
+                    <th className="border border-white px-2 py-2 text-left">Unit Kerja</th>
+                    <th className="border border-white px-2 py-2 w-36 text-center">Tanda Tangan</th>
                   </tr>
                 </thead>
                 <tbody>
                   {printRows.map(({ prize, r }, idx) => (
-                    <tr key={r.id} className="break-inside-avoid">
+                    <tr key={r.id} className="break-inside-avoid odd:bg-white even:bg-[#EBF3FC]">
                       <td className="border border-slate-700 px-2 py-2 text-center tabular-nums">{idx + 1}</td>
                       <td className="border border-slate-700 px-2 py-2">
                         <div className="font-semibold">
@@ -438,16 +436,6 @@ export const WinnersPage: React.FC = () => {
                       </td>
                       <td className="border border-slate-700 px-2.5 py-2 font-semibold">{r.participantName}</td>
                       <td className="border border-slate-700 px-2 py-2">{r.participantUnit}</td>
-                      <td className="border border-slate-700 px-2 py-2 text-center">{r.participantCategory}</td>
-                      <td className="border border-slate-700 px-2 py-2 text-center font-mono tabular-nums">
-                        {new Date(r.drawnAt).toLocaleTimeString('id-ID', {
-                          timeZone: 'Asia/Jakarta',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          second: '2-digit',
-                        })}{' '}
-                        WIB
-                      </td>
                       <td className="border border-slate-700 px-2 py-4" />
                     </tr>
                   ))}

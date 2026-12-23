@@ -326,29 +326,22 @@ function buildCategoryLetterheadSection(params: {
   const { rows, single, eventName, eventYear, dateLabel } = params;
   const rowsHtml = rows
     .map(({ prize, r }, idx) => {
-      const timeStr = new Date(r.drawnAt).toLocaleTimeString('id-ID', {
-        timeZone: 'Asia/Jakarta',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      });
+      const bg = idx % 2 === 1 ? 'background:#EBF3FC;' : '';
       return `
         <tr>
-          <td style="border:1px solid #334155;padding:7px 6px;text-align:center;vertical-align:middle;font-size:10pt;">${idx + 1}</td>
-          <td style="border:1px solid #334155;padding:7px 8px;text-align:left;vertical-align:middle;font-size:9.5pt;">${prize.isGrandPrize ? 'GRAND — ' : ''}${escapeHtml(prize.tierName)}<br/>${escapeHtml(prize.productName)}</td>
-          <td style="border:1px solid #334155;padding:7px 8px;text-align:center;vertical-align:middle;font-size:10pt;font-weight:bold;mso-number-format:'\\@';">${escapeHtml(r.participantBadge)}</td>
-          <td style="border:1px solid #334155;padding:7px 10px;text-align:left;vertical-align:middle;font-size:10pt;font-weight:bold;">${escapeHtml(r.participantName)}</td>
-          <td style="border:1px solid #334155;padding:7px 8px;text-align:left;vertical-align:middle;font-size:9.5pt;">${escapeHtml(r.participantUnit)}</td>
-          <td style="border:1px solid #334155;padding:7px 6px;text-align:center;vertical-align:middle;font-size:9.5pt;">${escapeHtml(r.participantCategory)}</td>
-          <td style="border:1px solid #334155;padding:7px 6px;text-align:center;vertical-align:middle;font-size:9.5pt;">${escapeHtml(timeStr)} WIB</td>
-          <td style="border:1px solid #334155;padding:7px 8px;height:38px;"></td>
+          <td style="${bg}border:1px solid #334155;padding:7px 6px;text-align:center;vertical-align:middle;font-size:10pt;">${idx + 1}</td>
+          <td style="${bg}border:1px solid #334155;padding:7px 8px;text-align:left;vertical-align:middle;font-size:9.5pt;">${prize.isGrandPrize ? 'GRAND — ' : ''}${escapeHtml(prize.tierName)}<br/>${escapeHtml(prize.productName)}</td>
+          <td style="${bg}border:1px solid #334155;padding:7px 8px;text-align:center;vertical-align:middle;font-size:10pt;font-weight:bold;mso-number-format:'\\@';">${escapeHtml(r.participantBadge)}</td>
+          <td style="${bg}border:1px solid #334155;padding:7px 10px;text-align:left;vertical-align:middle;font-size:10pt;font-weight:bold;">${escapeHtml(r.participantName)}</td>
+          <td style="${bg}border:1px solid #334155;padding:7px 8px;text-align:left;vertical-align:middle;font-size:9.5pt;">${escapeHtml(r.participantUnit)}</td>
+          <td style="${bg}border:1px solid #334155;padding:7px 8px;height:38px;"></td>
         </tr>`;
     })
     .join('');
 
   const emptyRow = `
     <tr>
-      <td colspan="8" style="border:1px solid #334155;padding:18px;text-align:center;font-style:italic;color:#64748B;">
+      <td colspan="6" style="border:1px solid #334155;padding:18px;text-align:center;font-style:italic;color:#64748B;">
         Belum ada pemenang tercatat.
       </td>
     </tr>`;
@@ -358,85 +351,83 @@ function buildCategoryLetterheadSection(params: {
       <table style="width:100%;border-collapse:collapse;font-family:Calibri,Arial,sans-serif;">
         <!-- KOP SURAT RESMI -->
         <tr>
-          <td colspan="8" style="background:#004B87;height:5px;padding:0;"></td>
+          <td colspan="6" style="background:#004B87;height:5px;padding:0;"></td>
         </tr>
         <tr>
-          <td colspan="8" style="padding:10px 6px 2px 6px;text-align:center;font-size:15pt;font-weight:bold;color:#004B87;letter-spacing:1px;">
+          <td colspan="6" style="padding:10px 6px 2px 6px;text-align:center;font-size:15pt;font-weight:bold;color:#004B87;letter-spacing:1px;">
             PT PUPUK ISKANDAR MUDA
           </td>
         </tr>
         <tr>
-          <td colspan="8" style="padding:0 6px 2px 6px;text-align:center;font-size:10.5pt;font-weight:bold;color:#102A43;">
+          <td colspan="6" style="padding:0 6px 2px 6px;text-align:center;font-size:10.5pt;font-weight:bold;color:#102A43;">
             PANITIA PELAKSANA ${escapeHtml(eventName.toUpperCase())}
           </td>
         </tr>
         <tr>
-          <td colspan="8" style="padding:0 6px 8px 6px;text-align:center;font-size:9pt;color:#475569;border-bottom:3px double #004B87;">
+          <td colspan="6" style="padding:0 6px 8px 6px;text-align:center;font-size:9pt;color:#475569;border-bottom:3px double #004B87;">
             Jl. Medan - Banda Aceh, Krueng Geukueh, Dewantara, Aceh Utara 24354 • Tahun ${escapeHtml(eventYear)}
           </td>
         </tr>
 
         <!-- JUDUL DOKUMEN -->
         <tr>
-          <td colspan="8" style="padding:14px 4px 2px 4px;text-align:center;font-size:12pt;font-weight:bold;color:#102A43;text-decoration:underline;">
+          <td colspan="6" style="padding:14px 4px 2px 4px;text-align:center;font-size:12pt;font-weight:bold;color:#102A43;text-decoration:underline;">
             DAFTAR PEMENANG LUCKY DRAW
           </td>
         </tr>
-        <tr><td colspan="8" style="height:10px;"></td></tr>
+        <tr><td colspan="6" style="height:10px;"></td></tr>
 
         <!-- METADATA -->
         <tr>
           <td colspan="2" style="padding:3px 4px;font-size:9.5pt;color:#334155;"><strong>Nama Acara</strong></td>
-          <td colspan="3" style="padding:3px 4px;font-size:9.5pt;color:#102A43;">: ${escapeHtml(eventName)}</td>
+          <td colspan="2" style="padding:3px 4px;font-size:9.5pt;color:#102A43;">: ${escapeHtml(eventName)}</td>
           <td colspan="1" style="padding:3px 4px;font-size:9.5pt;color:#334155;"><strong>Jumlah Pemenang</strong></td>
-          <td colspan="2" style="padding:3px 4px;font-size:9.5pt;color:#102A43;">: ${rows.length} orang</td>
+          <td colspan="1" style="padding:3px 4px;font-size:9.5pt;color:#102A43;">: ${rows.length} orang</td>
         </tr>
         <tr>
           <td colspan="2" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#334155;"><strong>Hadiah</strong></td>
-          <td colspan="3" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#102A43;">: ${single ? `${escapeHtml(single.tierName)} — ${escapeHtml(single.productName)}` : 'Semua Hadiah'}</td>
+          <td colspan="2" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#102A43;">: ${single ? `${escapeHtml(single.tierName)} — ${escapeHtml(single.productName)}` : 'Semua Hadiah'}</td>
           <td colspan="1" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#334155;"><strong>Tanggal Cetak</strong></td>
-          <td colspan="2" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#102A43;">: ${escapeHtml(dateLabel)}</td>
+          <td colspan="1" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#102A43;">: ${escapeHtml(dateLabel)}</td>
         </tr>
 
         <!-- HEADER TABEL -->
         <tr>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:36px;">No</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:170px;">Hadiah</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:90px;">No. Badge</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:190px;">Nama Lengkap</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:150px;">Unit Kerja</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:60px;">Kat.</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:88px;">Waktu Undi</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:150px;">Tanda Tangan</th>
+          <th style="border:2px solid #FFFFFF;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:36px;">No</th>
+          <th style="border:2px solid #FFFFFF;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:170px;">Hadiah</th>
+          <th style="border:2px solid #FFFFFF;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:90px;">No. Badge</th>
+          <th style="border:2px solid #FFFFFF;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:190px;">Nama Lengkap</th>
+          <th style="border:2px solid #FFFFFF;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:150px;">Unit Kerja</th>
+          <th style="border:2px solid #FFFFFF;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:150px;">Tanda Tangan</th>
         </tr>
         ${rows.length > 0 ? rowsHtml : emptyRow}
 
         <!-- SPASI & CATATAN -->
-        <tr><td colspan="8" style="height:10px;"></td></tr>
+        <tr><td colspan="6" style="height:10px;"></td></tr>
         <tr>
-          <td colspan="8" style="font-size:8.5pt;color:#475569;font-style:italic;padding:2px 4px;">
+          <td colspan="6" style="font-size:8.5pt;color:#475569;font-style:italic;padding:2px 4px;">
             Demikian daftar pemenang ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya. Penandatanganan dilakukan secara offline setelah dokumen dicetak.
           </td>
         </tr>
-        <tr><td colspan="8" style="height:18px;"></td></tr>
+        <tr><td colspan="6" style="height:18px;"></td></tr>
 
         <!-- BLOK TTD RESMI OFFLINE -->
         <tr>
-          <td colspan="5"></td>
+          <td colspan="3"></td>
           <td colspan="3" style="text-align:center;font-size:9.5pt;color:#102A43;padding-bottom:6px;">
             Krueng Geukueh, ${escapeHtml(dateLabel)}
           </td>
         </tr>
         <tr>
-          <td colspan="4" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Mengetahui,<br/>Ketua Panitia</td>
-          <td colspan="4" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Dibuat Oleh,<br/>Sekretaris / Operator</td>
+          <td colspan="3" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Mengetahui,<br/>Ketua Panitia</td>
+          <td colspan="3" style="text-align:center;font-size:9.5pt;font-weight:bold;color:#102A43;">Dibuat Oleh,<br/>Sekretaris / Operator</td>
         </tr>
         <tr>
-          <td colspan="8" style="height:58px;"></td>
+          <td colspan="6" style="height:58px;"></td>
         </tr>
         <tr>
-          <td colspan="4" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
-          <td colspan="4" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
+          <td colspan="3" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
+          <td colspan="3" style="text-align:center;font-size:9.5pt;color:#102A43;">( ________________________ )<br/><span style="font-size:8.5pt;color:#64748B;">No. Badge:</span></td>
         </tr>
       </table>
     </div>`;

@@ -148,29 +148,19 @@ export async function exportWinnersByCategoryPdf(params: {
   doc.text(`: ${rows.length} orang`, pageWidth - marginX - 34, 50);
   doc.text(`: ${dateLabel}`, pageWidth - marginX - 34, 54.7);
 
-  const tableBody = rows.map(({ prize, r }, idx) => {
-    const timeStr = new Date(r.drawnAt).toLocaleTimeString('id-ID', {
-      timeZone: 'Asia/Jakarta',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-    return [
-      String(idx + 1),
-      `${prize.isGrandPrize ? 'GRAND — ' : ''}${prize.tierName}\n${prize.productName}`,
-      r.participantBadge,
-      r.participantName,
-      r.participantUnit,
-      r.participantCategory,
-      `${timeStr} WIB`,
-      '',
-    ];
-  });
+  const tableBody = rows.map(({ prize, r }, idx) => [
+    String(idx + 1),
+    `${prize.isGrandPrize ? 'GRAND — ' : ''}${prize.tierName}\n${prize.productName}`,
+    r.participantBadge,
+    r.participantName,
+    r.participantUnit,
+    '',
+  ]);
 
   autoTable(doc, {
     startY: 59,
     margin: { left: marginX, right: marginX },
-    head: [['No', 'Hadiah', 'No. Badge', 'Nama Lengkap', 'Unit Kerja', 'Kat.', 'Waktu Undi', 'Tanda Tangan']],
+    head: [['No', 'Hadiah', 'No. Badge', 'Nama Lengkap', 'Unit Kerja', 'Tanda Tangan']],
     body: tableBody,
     theme: 'grid',
     styles: {
@@ -187,17 +177,17 @@ export async function exportWinnersByCategoryPdf(params: {
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       halign: 'center',
-      lineColor: [0, 53, 97],
+      lineColor: [255, 255, 255], // white dividers make each header column stand apart
+      lineWidth: 0.6,
     },
+    alternateRowStyles: { fillColor: [235, 243, 252] },
     columnStyles: {
-      0: { halign: 'center', cellWidth: 10 },
-      1: { halign: 'left', cellWidth: 52 },
-      2: { halign: 'center', fontStyle: 'bold', cellWidth: 24 },
-      3: { halign: 'left', fontStyle: 'bold', cellWidth: 56 },
-      4: { halign: 'left', cellWidth: 44 },
-      5: { halign: 'center', cellWidth: 14 },
-      6: { halign: 'center', cellWidth: 26 },
-      7: { halign: 'left', cellWidth: 'auto', minCellHeight: 12 },
+      0: { halign: 'center', cellWidth: 12 },
+      1: { halign: 'left', cellWidth: 62 },
+      2: { halign: 'center', fontStyle: 'bold', cellWidth: 30 },
+      3: { halign: 'left', fontStyle: 'bold', cellWidth: 68 },
+      4: { halign: 'left', cellWidth: 55 },
+      5: { halign: 'left', cellWidth: 'auto', minCellHeight: 12 },
     },
   });
 
