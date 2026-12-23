@@ -786,17 +786,22 @@ function useLiveSync(
   const wsStatus = useConnectionStatus();
   const connected = wsStatus === 'connected';
 
+  const applyStage = useCallback(
+    ({ stageState, drawResults, simulationResults, prizes }: StagePart) => {
+      patch((s) =>
+        s.stageState.sequence > stageState.sequence
+          ? s
+          : { ...s, stageState, drawResults, simulationResults, prizes, activeDrawMode: stageState.mode },
+      );
+    },
+    [patch],
+  );
+
   /** Stage commands only change a small part of the data, so only that part is fetched. */
   const syncStage = useCallback(async () => {
     const result = await api<StagePart>('GET', `/live/events/${eventId}/stage-state`);
-    if (failed(result)) return;
-    const { stageState, drawResults, simulationResults, prizes } = result.data;
-    patch((s) =>
-      s.stageState.sequence > stageState.sequence
-        ? s
-        : { ...s, stageState, drawResults, simulationResults, prizes, activeDrawMode: stageState.mode },
-    );
-  }, [eventId, patch]);
+    if (!failed(result)) applyStage(result.data);
+  }, [eventId, applyStage]);
 
   // Several rings in a row (a draw sends a few) become one reload.
   const reloadTimer = useRef<number>(0);
@@ -816,22 +821,35 @@ function useLiveSync(
     if (live) reloadSoon();
   });
 
+  // Big screens and a draw in progress need the quickest updates; an idle admin page can relax.
+  const isScreen = ['LiveStage', 'AttendanceDisplay'].includes(usePage().component);
+  const fastRef = useRef(false);
+  fastRef.current = isScreen || state.stageState.phase !== 'IDLE';
+
   useEffect(() => {
     if (!live) return undefined;
 
     let stopped = false;
+    let timer = 0;
     const check = async () => {
-      const result = await api<{ sequence: number; dataVersion: number }>('GET', `/live/events/${eventId}/sequence`);
-      if (stopped || failed(result)) return;
-      if (result.data.dataVersion !== known.current.dataVersion) reloadSoon();
-      else if (result.data.sequence !== known.current.sequence) void syncStage();
+      // With ?since the server sends the stage data in the same answer when something changed: one round trip, not two.
+      const result = await api<{ sequence: number; dataVersion: number; stage?: StagePart }>(
+        'GET',
+        `/live/events/${eventId}/sequence?since=${known.current.sequence}`,
+      );
+      if (!stopped && !failed(result)) {
+        if (result.data.stage) applyStage(result.data.stage);
+        if (result.data.dataVersion !== known.current.dataVersion) reloadSoon();
+        else if (result.data.sequence !== known.current.sequence && !result.data.stage) void syncStage();
+      }
+      // A poll never starts before the previous one is answered, so a slow server is not flooded.
+      if (!stopped) timer = window.setTimeout(check, connected ? 8000 : fastRef.current ? 500 : 1500);
     };
 
-    // Fast poll without WebSocket; with it the poll is only a safety net.
-    const timer = window.setInterval(check, connected ? 8000 : 1000);
+    timer = window.setTimeout(check, connected ? 8000 : fastRef.current ? 500 : 1500);
     return () => {
       stopped = true;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
-  }, [live, eventId, connected, reloadSoon, syncStage]);
+  }, [live, eventId, connected, reloadSoon, syncStage, applyStage]);
 }

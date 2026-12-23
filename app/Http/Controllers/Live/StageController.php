@@ -72,27 +72,43 @@ final class StageController extends Controller
     /** The small part of the data that changes on every stage command, so screens need not reload everything. */
     public function state(Request $request, Event $event): JsonResponse
     {
+        return response()->json($this->statePayload($request, $event));
+    }
+
+    /** @return array<string, mixed> */
+    private function statePayload(Request $request, Event $event): array
+    {
         $state = $this->stage->ensureFor($event);
         $results = DrawResult::query()->where('event_id', $event->id)->orderBy('draw_order')->get();
 
-        return response()->json([
+        return [
             'stageState' => (new StageStateResource($state))->resolve($request),
             'drawResults' => DrawResultResource::collection($results->where('mode', DrawMode::Official)->values())->resolve($request),
             'simulationResults' => DrawResultResource::collection($results->where('mode', DrawMode::Simulation)->values())->resolve($request),
             'prizes' => PrizeResource::collection($event->prizes()->get())->resolve($request),
-        ]);
+        ];
     }
 
-    /** Cheap "did anything change?" check for screens that fall back to polling. */
-    public function sequence(Event $event): JsonResponse
+    /**
+     * Cheap "did anything change?" check for screens that fall back to polling.
+     * With ?since=N the full stage data comes along as soon as the sequence differs, saving the second round trip.
+     */
+    public function sequence(Request $request, Event $event): JsonResponse
     {
         $state = StageState::query()->where('event_id', $event->id)->first(['sequence', 'updated_at']);
+        $sequence = $state?->sequence ?? 0;
 
-        return response()->json([
-            'sequence' => $state?->sequence ?? 0,
+        $payload = [
+            'sequence' => $sequence,
             'dataVersion' => Doorbell::dataVersion($event->id),
             'updatedAt' => $state?->updated_at?->getTimestampMs() ?? 0,
-        ]);
+        ];
+
+        if ($request->query->has('since') && (int) $request->query('since') !== $sequence) {
+            $payload['stage'] = $this->statePayload($request, $event);
+        }
+
+        return response()->json($payload);
     }
 
     private function respond(Request $request, StageState $state): JsonResponse

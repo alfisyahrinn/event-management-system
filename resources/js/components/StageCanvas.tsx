@@ -249,7 +249,15 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
 
   // Next 0-based slot number shown on reel header & stub
   const displaySlotIndex = (() => {
-    if (stageState.activeSlotIndex !== null && !isOldReveal) return stageState.activeSlotIndex;
+    // The slot being drawn (spinning, or its winner not shown yet / still on screen). Once that winner is done the
+    // heading moves on to the next free slot by itself, instead of waiting for "Buka Kartu Berikutnya".
+    const slotInProgress =
+      stageState.activeSlotIndex !== null &&
+      !isOldReveal &&
+      (isSpinPhase ||
+        (stageState.phase === 'REVEAL' &&
+          (Boolean(popupResultId) || (activeWinner !== null && landedResultId !== activeWinner.id))));
+    if (slotInProgress) return stageState.activeSlotIndex as number;
     for (let i = 0; i < quota; i++) {
       if (!prizeWinnersMap.has(i)) return i;
     }
