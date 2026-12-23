@@ -33,9 +33,11 @@ export const ParticipantsPage: React.FC = () => {
     deleteParticipant,
     bulkToggleActive,
     deleteAllParticipants,
+    applyTknoEligible,
     notify,
   } = usePimStore();
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
+  const [tknoOpen, setTknoOpen] = useState(false);
   const [deleteScope, setDeleteScope] = useState<'ALL' | ParticipantCategory>('ALL');
 
   const participants = useMemo(
@@ -168,6 +170,17 @@ export const ParticipantsPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <ConfirmDialog
+        open={tknoOpen}
+        title="TKNO eligible sesuai daftar Lucky Draw?"
+        description="Hanya 44 TKNO di daftar Lucky Draw = YA yang dijadikan eligible dan ikut undian tanpa absen. TKNO lainnya dijadikan tidak eligible. Peserta yang sudah punya hasil undian tidak diubah."
+        confirmText="Ya, Terapkan"
+        onCancel={() => setTknoOpen(false)}
+        onConfirm={() => {
+          setTknoOpen(false);
+          void applyTknoEligible();
+        }}
+      />
+      <ConfirmDialog
         open={deleteAllOpen}
         title="Hapus peserta?"
         description={`Peserta acara "${activeEvent.name}" yang dipilih di bawah akan dihapus permanen beserta catatan absennya, lalu Anda bisa import ulang. Tidak bisa dilakukan kalau peserta itu sudah masuk undian resmi. Peserta simulasi tidak ikut dihapus.`}
@@ -248,6 +261,16 @@ export const ParticipantsPage: React.FC = () => {
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>Tambah Peserta</span>
               </button>
+              {participants.some((p) => p.category === 'TKNO') && (
+                <button
+                  type="button"
+                  onClick={() => setTknoOpen(true)}
+                  className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 whitespace-nowrap"
+                >
+                  <Power className="h-3.5 w-3.5" />
+                  <span>TKNO Eligible (Lucky Draw YA)</span>
+                </button>
+              )}
               {participants.length > 0 && (
                 <button
                   type="button"
@@ -629,6 +652,9 @@ export const ParticipantsPage: React.FC = () => {
                 />
                 Eligible (ikut undian)
               </label>
+              <p className="-mt-2 text-[11px] text-slate-500">
+                TKO dan TKNO yang eligible ikut undian tanpa absen. Magang harus absen dulu.
+              </p>
               {formError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                   {formError}

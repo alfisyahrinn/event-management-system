@@ -111,6 +111,7 @@ interface PimStoreContextValue {
   toggleParticipantActive: (id: string) => Promise<Outcome>;
   deleteParticipant: (id: string) => Promise<Outcome>;
   bulkToggleActive: (ids: string[], active: boolean) => Promise<Outcome>;
+  applyTknoEligible: () => Promise<Outcome>;
   deleteAllParticipants: (category: 'ALL' | ParticipantCategory) => Promise<Outcome>;
   importParticipantsBatch: (
     rows: { name: string; badge: string; unitKerja: string; cardNumber: string; category: ParticipantCategory; eligible?: boolean }[],
@@ -442,6 +443,8 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [form],
   );
 
+  const applyTknoEligible = useCallback(() => form('post', '/participants/eligible-tkno', {}), [form]);
+
   const deleteAllParticipants = useCallback(
     (category: 'ALL' | ParticipantCategory) =>
       form('post', '/participants/delete-all', { category, confirm: category === 'ALL' ? 'HAPUS SEMUA' : `HAPUS ${category}` }),
@@ -737,6 +740,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     deleteParticipant,
     bulkToggleActive,
     importParticipantsBatch,
+    applyTknoEligible,
     deleteAllParticipants,
     addPrize,
     updatePrize,

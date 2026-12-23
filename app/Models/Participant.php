@@ -51,10 +51,10 @@ class Participant extends Model
         $query->where('is_simulation', $mode === DrawMode::Simulation);
     }
 
-    /** Who may be drawn: active, and TKO always (no check-in needed); everyone else only after checking in. */
+    /** Who may be drawn: active, and TKO / TKNO always (no check-in needed); Magang only after checking in. */
     public function scopeEligible(Builder $query): void
     {
         $query->where('is_active', true)
-            ->where(fn (Builder $q) => $q->where('category', ParticipantCategory::Tko->value)->orWhereNotNull('attended_at'));
+            ->where(fn (Builder $q) => $q->whereIn('category', [ParticipantCategory::Tko->value, ParticipantCategory::Tkno->value])->orWhereNotNull('attended_at'));
     }
 }

@@ -10,14 +10,14 @@
     "sort_order": 1,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
   },
   {
     "tier_name": "Hadiah 11",
-    "product_name": "Handuk Howel & Co",
+    "product_name": "Handuk Premium",
     "description": "Handuk Howel & Co — hadiah apresiasi karyawan PT Pupuk Iskandar Muda.",
     "quota": 5,
     "image_url": "/images/prizes/lucky-draw/02-Handuk-Howel-Co.png",
@@ -26,14 +26,14 @@
     "sort_order": 2,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
   },
   {
     "tier_name": "Hadiah 10",
-    "product_name": "Mukena Miraya",
+    "product_name": "Mukena Premium",
     "description": "Mukena Miraya — hadiah apresiasi karyawan PT Pupuk Iskandar Muda.",
     "quota": 2,
     "image_url": "/images/prizes/lucky-draw/03-Mukena-Miraya.png",
@@ -42,7 +42,7 @@
     "sort_order": 3,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
@@ -58,7 +58,7 @@
     "sort_order": 4,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
@@ -74,7 +74,7 @@
     "sort_order": 5,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
@@ -90,7 +90,7 @@
     "sort_order": 6,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
@@ -106,7 +106,7 @@
     "sort_order": 7,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
@@ -122,14 +122,14 @@
     "sort_order": 8,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
   },
   {
     "tier_name": "Hadiah 4",
-    "product_name": "Smartwatch Garmin Forerunner 165",
+    "product_name": "Smartwatch",
     "description": "Smartwatch Garmin Forerunner 165 — hadiah apresiasi karyawan PT Pupuk Iskandar Muda.",
     "quota": 3,
     "image_url": "/images/prizes/lucky-draw/09-Garmin-Forerunner-165.png",
@@ -138,7 +138,7 @@
     "sort_order": 9,
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
-    "draw_style": "BOX_3D",
+    "draw_style": "REEL",
     "box_style": "BLUE",
     "is_grand_prize": false,
     "is_active": true
@@ -187,7 +187,7 @@
     "card_theme": "ROYAL_BLUE",
     "animation_preset": "CINEMATIC",
     "draw_style": "BOX_3D",
-    "box_style": "BLUE",
+    "box_style": "RED_GOLD",
     "is_grand_prize": true,
     "is_active": true
   }

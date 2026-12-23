@@ -79,6 +79,16 @@ final class ParticipantController extends Controller
         return back()->with('toast', Toast::success("{$what} dihapus", "{$gone['participants']} peserta dan {$gone['checkIns']} catatan absen. Silakan import ulang."));
     }
 
+    /** Fast action: only the TKNO on the Lucky Draw = YA list are eligible (no check-in needed), the other TKNO are not. */
+    public function eligibleTkno(): RedirectResponse
+    {
+        $event = $this->events->active();
+        $r = $this->participants->applyTknoEligibleList($event);
+        app(Doorbell::class)->data($event->id, 'participants');
+
+        return back()->with('toast', Toast::success('TKNO eligible diperbarui', "{$r['eligible']} eligible, {$r['notEligible']} tidak eligible, {$r['missing']} badge di daftar belum ada di data peserta."));
+    }
+
     public function bulk(BulkParticipantRequest $request): RedirectResponse
     {
         $count = $this->participants->bulkSetActive($this->events->active(), $request->validated('ids'), $request->boolean('active'));

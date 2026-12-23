@@ -233,7 +233,7 @@ export function createBoxScene(container, { onCount = () => {}, onLanded = () =>
   }
 
   let disposed = false;
-  Promise.all([danantaraUrl, piUrl, pimUrl].map((u) => { const i = new Image(); i.src = u; return i.decode().then(() => i); })).then((logos) => {
+  Promise.all([danantaraUrl, piUrl, pimUrl].map((u) => { const i = new Image(); i.crossOrigin = "anonymous"; i.src = u; return i.decode().then(() => i); })).then((logos) => {
     if (disposed) return;
     logoImgs = logos;
     cardFront(WINNER, logos, frontCanvas); cardBack(logos, backCanvas); tapeTexture(logos[2], tapeCanvas, STYLES[style].tape, tapeLabel);

@@ -117,6 +117,33 @@ final class ParticipantService
         });
     }
 
+    /**
+     * TKNO on the "Lucky Draw = YA" list (database/data/town_hall_2027_tkno_eligible.json) become eligible, every other TKNO not.
+     * People who already have an official draw result are left alone.
+     *
+     * @return array{eligible: int, notEligible: int, missing: int}
+     */
+    public function applyTknoEligibleList(Event $event): array
+    {
+        $badges = json_decode((string) file_get_contents(database_path('data/town_hall_2027_tkno_eligible.json')), true);
+
+        return DB::transaction(function () use ($event, $badges): array {
+            $tkno = fn () => Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Official)
+                ->where('category', ParticipantCategory::Tkno->value)
+                ->whereNotIn('id', DrawResult::query()->where('event_id', $event->id)->forMode(DrawMode::Official)->select('participant_id'));
+
+            $eligible = $tkno()->whereIn('badge', $badges)->update(['is_active' => true]);
+            $notEligible = $tkno()->whereNotIn('badge', $badges)->update(['is_active' => false]);
+            $found = Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Official)
+                ->where('category', ParticipantCategory::Tkno->value)->whereIn('badge', $badges)->count();
+
+            $this->logger->log($event, ActivityCategory::Participant, 'TKNO Eligible (Daftar Lucky Draw)',
+                "{$eligible} TKNO dijadikan eligible, {$notEligible} TKNO tidak eligible.");
+
+            return ['eligible' => $eligible, 'notEligible' => $notEligible, 'missing' => count($badges) - $found];
+        });
+    }
+
     /** @param  list<int>  $ids */
     public function bulkSetActive(Event $event, array $ids, bool $active): int
     {

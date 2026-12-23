@@ -127,4 +127,23 @@ class ParticipantImportEligibleTest extends TestCase
         $this->signIn(UserRole::OperatorLuckyDraw);
         $this->post('/participants/delete-all', ['confirm' => 'HAPUS SEMUA'])->assertForbidden();
     }
+
+    public function test_tkno_fast_action_makes_only_the_listed_badges_eligible(): void
+    {
+        $this->signIn();
+        $event = $this->activeEvent();
+        $listed = Participant::factory()->create(['event_id' => $event->id, 'category' => 'TKNO', 'badge' => 'IMR06292', 'is_active' => false]);
+        $other = Participant::factory()->create(['event_id' => $event->id, 'category' => 'TKNO', 'badge' => 'IMR99999', 'is_active' => true]);
+        $tko = Participant::factory()->create(['event_id' => $event->id, 'category' => 'TKO', 'is_active' => true]);
+
+        $this->post('/participants/eligible-tkno')->assertSessionHas('toast.title', 'TKNO eligible diperbarui');
+
+        $this->assertTrue($listed->fresh()->is_active);
+        $this->assertFalse($other->fresh()->is_active);
+        $this->assertTrue($tko->fresh()->is_active, 'other categories untouched');
+        $this->assertTrue(Participant::eligible()->whereKey($listed->id)->exists(), 'no check-in needed');
+
+        $this->signIn(UserRole::OperatorLuckyDraw);
+        $this->post('/participants/eligible-tkno')->assertForbidden();
+    }
 }

@@ -30,7 +30,7 @@ class DrawTest extends TestCase
         $this->signIn();
         $event = $this->activeEvent();
         $prize = $this->prize($event, 5);
-        Participant::factory()->count(5)->create(['event_id' => $event->id, 'category' => 'TKNO']);  // not attended
+        Participant::factory()->count(5)->create(['event_id' => $event->id, 'category' => 'MAGANG']);  // not attended
         Participant::factory()->count(3)->attended()->create(['event_id' => $event->id, 'is_active' => false]); // inactive
         $eligible = $this->attendees($event, 4);
 
@@ -43,21 +43,24 @@ class DrawTest extends TestCase
         $this->assertSame(4, DrawResult::query()->distinct()->count('participant_id'), 'nobody may win twice');
     }
 
-    public function test_tko_can_win_without_checking_in_but_tkno_and_magang_cannot(): void
+    public function test_tko_and_tkno_can_win_without_checking_in_but_magang_cannot(): void
     {
         $this->signIn();
         $event = $this->activeEvent();
         $prize = $this->prize($event, 3);
-        Participant::factory()->count(2)->create(['event_id' => $event->id, 'category' => 'TKNO']);   // not attended
+        Participant::factory()->create(['event_id' => $event->id, 'category' => 'TKNO', 'is_active' => false]); // inactive TKNO
         Participant::factory()->count(2)->create(['event_id' => $event->id, 'category' => 'MAGANG']); // not attended
         Participant::factory()->create(['event_id' => $event->id, 'category' => 'TKO', 'is_active' => false]); // inactive TKO
         $tko = Participant::factory()->create(['event_id' => $event->id, 'category' => 'TKO']);        // no check-in needed
+        $tkno = Participant::factory()->create(['event_id' => $event->id, 'category' => 'TKNO']);      // no check-in needed
 
-        $this->draw($event->id, $prize->id, 0)->assertOk()->assertJsonPath('result.participantId', (string) $tko->id);
-        $this->draw($event->id, $prize->id, 1)->assertStatus(422); // nobody else is eligible
+        $this->draw($event->id, $prize->id, 0)->assertOk();
+        $this->draw($event->id, $prize->id, 1)->assertOk();
+        $this->assertEqualsCanonicalizing([(string) $tko->id, (string) $tkno->id], DrawResult::pluck('participant_id')->map(fn ($i) => (string) $i)->all());
+        $this->draw($event->id, $prize->id, 2)->assertStatus(422); // Magang has not checked in
 
         Participant::query()->where('category', 'MAGANG')->first()->update(['attended_at' => now()]);
-        $this->draw($event->id, $prize->id, 1)->assertOk();
+        $this->draw($event->id, $prize->id, 2)->assertOk();
     }
 
     public function test_new_result_is_confirmed_with_snapshot_and_marks_prize_and_event(): void

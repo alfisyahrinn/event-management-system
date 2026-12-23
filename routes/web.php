@@ -63,6 +63,7 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('can:manageParticipants')->group(function (): void {
         Route::post('/participants', [ParticipantController::class, 'store'])->name('participants.store');
         Route::post('/participants/bulk', [ParticipantController::class, 'bulk'])->name('participants.bulk');
+        Route::post('/participants/eligible-tkno', [ParticipantController::class, 'eligibleTkno'])->name('participants.eligible-tkno');
         Route::post('/participants/delete-all', [ParticipantController::class, 'destroyAll'])->name('participants.destroy-all');
         Route::post('/participants/import', [ParticipantImportController::class, 'store'])->name('participants.import.store');
         Route::put('/participants/{participant}', [ParticipantController::class, 'update'])->name('participants.update');

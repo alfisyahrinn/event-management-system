@@ -47,7 +47,7 @@ function brass(freq, dur, { at = 0, peak = 0.12 } = {}) {
 }
 
 // ---------- Optional recorded files ----------
-const FILES = ['drumroll', 'countdown', 'riser', 'rip', 'reveal', 'applause', 'whoosh'];
+const FILES = ['drumroll', 'countdown', 'riser', 'rise', 'rip', 'reveal', 'applause', 'whoosh'];
 const buffers = {};
 let filesRequested = false;
 // File names that really exist in public/sounds/box (the server tells us), so no request ends in a 404.
@@ -101,7 +101,18 @@ export const sfx = {
     tone(80, 0.5, { peak: 0.6, glide: 0.5 }); // body hit under the rip
   },
   thud(v = 1) { tone(110, 0.25, { peak: 0.35 * v, glide: 0.5 }); noiseHit({ type: 'lowpass', f0: 400, peak: 0.2 * v, dur: 0.15 }); },
-  rise() { tone(220, 1.4, { type: 'sawtooth', peak: 0.05, glide: 4 }); noiseHit({ type: 'bandpass', f0: 500, f1: 4000, q: 1, peak: 0.18, a: 0.6, dur: 1.4 }); },
+  // Card floating out of the box, festive: cymbal swell + fast sparkle run up a major scale + bell chords + bright brass stabs
+  rise() {
+    if (playFile('rise')) return;
+    noiseHit({ type: 'highpass', f0: 2500, f1: 7000, q: 0.5, peak: 0.22, a: 1.2, dur: 1.5 }); // cymbal swell
+    const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349]; // C major, going up
+    scale.forEach((f, i) => {
+      tone(f, 0.45, { type: 'triangle', peak: 0.075, at: i * 0.1, a: 0.004 });
+      tone(f * 2, 0.3, { type: 'sine', peak: 0.03, at: i * 0.1, a: 0.004 }); // bell overtone
+    });
+    [[523, 659, 784], [659, 784, 1047]].forEach((chord, k) => chord.forEach((f) => brass(f, 0.35, { at: 0.75 + k * 0.28, peak: 0.07 })));
+    [1047, 1319, 1568, 2093].forEach((f) => tone(f, 0.9, { type: 'sine', peak: 0.05, at: 1.25, a: 0.01 })); // ringing chord on top
+  },
   // Tension riser under the 3-2-1: noise sweep + climbing saw, getting louder until the box opens
   riser(dur = 3.2) {
     if (playFile('riser')) return;
