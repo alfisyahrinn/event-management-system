@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Copy, KeyRound, Plus, Power, ShieldOff, X } from 'lucide-react';
+import { Copy, KeyRound, Pencil, Plus, Power, RotateCcw, ShieldOff, X } from 'lucide-react';
+import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { usePimStore } from '../store/usePimStore.tsx';
 import { ROLE_LABELS, type UserRole } from '../types/index.ts';
 
@@ -9,6 +10,8 @@ export const UsersPage: React.FC = () => {
     permissions,
     addUser,
     updateUserRole,
+    updateUser,
+    resetUserPassword,
     toggleUserActive,
     createStageToken,
     revokeStageToken,
@@ -24,6 +27,8 @@ export const UsersPage: React.FC = () => {
     role: 'SUPER_ADMIN' as UserRole,
     unit: 'SDM & Umum',
   });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [resetTarget, setResetTarget] = useState<{ id: string; name: string } | null>(null);
   const [tokenLabel, setTokenLabel] = useState('');
   // The plain token exists only in this answer (the server keeps just a hash), so it is shown once.
   const [freshToken, setFreshToken] = useState<string | null>(null);
@@ -31,10 +36,21 @@ export const UsersPage: React.FC = () => {
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.username.trim()) return;
-    const res = await addUser(form);
+    const res = editingId ? await updateUser(editingId, form) : await addUser(form);
     if (!res.ok) return; // the store shows why
+    closeModal();
+  };
+
+  const closeModal = () => {
     setModalOpen(false);
+    setEditingId(null);
     setForm({ name: '', username: '', email: '', role: 'SUPER_ADMIN', unit: 'SDM & Umum' });
+  };
+
+  const openEdit = (u: (typeof state.users)[number]) => {
+    setEditingId(u.id);
+    setForm({ name: u.name, username: u.username, email: u.email, role: u.role, unit: u.unit });
+    setModalOpen(true);
   };
 
   const handleAddToken = async () => {
@@ -54,7 +70,7 @@ export const UsersPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#102A43]">Manajemen Pengguna &amp; Token Layar</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-[#102A43]">Akun Pengguna &amp; Token Layar</h1>
           <p className="mt-0.5 text-sm text-slate-600">
             Atur peran akses panitia dan kelola token akses khusus layar LED panggung.
           </p>
@@ -66,7 +82,7 @@ export const UsersPage: React.FC = () => {
             className="flex items-center gap-1.5 rounded-lg bg-[#004B87] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#003968]"
           >
             <Plus className="h-4 w-4" />
-            <span>Tambah Pengguna</span>
+            <span>Tambah Akun</span>
           </button>
         )}
       </div>
@@ -119,7 +135,23 @@ export const UsersPage: React.FC = () => {
                     </span>
                   </td>
                   {permissions.manageUsers && (
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(u)}
+                        className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#004B87]"
+                        title="Edit akun"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setResetTarget({ id: u.id, name: u.name })}
+                        className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#004B87]"
+                        title="Reset password"
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => toggleUserActive(u.id)}
@@ -225,8 +257,8 @@ export const UsersPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-[#102A43]">Tambah Akun Pengguna</h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="rounded p-1 hover:bg-slate-100">
+              <h3 className="text-base font-bold text-[#102A43]">{editingId ? 'Edit Akun Pengguna' : 'Tambah Akun Pengguna'}</h3>
+              <button type="button" onClick={closeModal} className="rounded p-1 hover:bg-slate-100">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -290,7 +322,7 @@ export const UsersPage: React.FC = () => {
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setModalOpen(false)}
+                  onClick={closeModal}
                   className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700"
                 >
                   Batal
@@ -309,6 +341,19 @@ export const UsersPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={resetTarget !== null}
+        title="Reset Password?"
+        description={`Password lama ${resetTarget?.name ?? ''} langsung tidak berlaku. Password sementara baru akan ditampilkan satu kali.`}
+        confirmText="Ya, Reset Password"
+        variant="warning"
+        onCancel={() => setResetTarget(null)}
+        onConfirm={() => {
+          if (resetTarget) void resetUserPassword(resetTarget.id);
+          setResetTarget(null);
+        }}
+      />
     </div>
   );
 };

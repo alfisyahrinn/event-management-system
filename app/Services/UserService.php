@@ -54,6 +54,35 @@ final class UserService
         return $user;
     }
 
+    /** @param  array{name: string, username: string, email: string, role: string, unit?: ?string}  $data */
+    public function update(User $user, array $data, User $actor, ?Event $event): User
+    {
+        if ($user->is($actor) && $data['role'] !== $user->role->value) {
+            throw BusinessRuleException::because('Anda tidak dapat mengubah peran akun Anda sendiri.');
+        }
+
+        $user->update([
+            'name' => trim($data['name']),
+            'username' => Str::lower(trim($data['username'])),
+            'email' => Str::lower(trim($data['email'])),
+            'role' => $data['role'],
+            'unit' => trim((string) ($data['unit'] ?? '')),
+        ]);
+        $this->logger->log($event, ActivityCategory::Settings, 'Ubah Akun Pengguna', "Mengubah data akun {$user->name} ({$user->role->value}).");
+
+        return $user;
+    }
+
+    /** Sets a new random password, returned once. The old password stops working at once. */
+    public function resetPassword(User $user, ?Event $event): string
+    {
+        $password = Str::password(12, symbols: false);
+        $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+        $this->logger->log($event, ActivityCategory::Settings, 'Reset Password', "Mereset password akun {$user->name}.");
+
+        return $password;
+    }
+
     public function toggleActive(User $user, User $actor): User
     {
         if ($user->is($actor)) {

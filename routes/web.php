@@ -73,6 +73,8 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware('can:manageUsers')->group(function (): void {
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
         Route::patch('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
         Route::patch('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
         Route::post('/stage-tokens', [StageTokenController::class, 'store'])->name('stage-tokens.store');

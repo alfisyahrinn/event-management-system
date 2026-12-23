@@ -148,6 +148,8 @@ interface PimStoreContextValue {
   // Users & tokens
   addUser: (user: Omit<UserAccount, 'id' | 'active' | 'lastLoginAt'>) => Promise<Outcome>;
   updateUserRole: (userId: string, role: UserRole) => Promise<Outcome>;
+  updateUser: (userId: string, user: Omit<UserAccount, 'id' | 'active' | 'lastLoginAt'>) => Promise<Outcome>;
+  resetUserPassword: (userId: string) => Promise<Outcome>;
   toggleUserActive: (userId: string) => Promise<Outcome>;
   createStageToken: (label: string, daysValid?: number) => Promise<StageDeviceToken | null>;
   revokeStageToken: (id: string) => Promise<Outcome>;
@@ -657,6 +659,11 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [form],
   );
   const updateUserRole = useCallback((userId: string, role: UserRole) => form('patch', `/users/${userId}/role`, { role }), [form]);
+  const updateUser = useCallback(
+    (userId: string, user: Omit<UserAccount, 'id' | 'active' | 'lastLoginAt'>) => form('put', `/users/${userId}`, snakeKeys({ ...user })),
+    [form],
+  );
+  const resetUserPassword = useCallback((userId: string) => form('post', `/users/${userId}/reset-password`), [form]);
   const toggleUserActive = useCallback((userId: string) => form('patch', `/users/${userId}/toggle`), [form]);
 
   const createStageToken = useCallback(
@@ -724,6 +731,8 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     confirmHatDistribution,
     addUser,
     updateUserRole,
+    updateUser,
+    resetUserPassword,
     toggleUserActive,
     createStageToken,
     revokeStageToken,

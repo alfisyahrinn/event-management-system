@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
 use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UpdateUserRoleRequest;
 use App\Models\User;
 use App\Services\EventService;
@@ -28,6 +29,23 @@ final class UserController extends Controller
         return back()->with('toast', Toast::success(
             'Pengguna ditambahkan',
             "{$user->name} — password sementara: {$password} (catat sekarang, tidak akan ditampilkan lagi)",
+        ));
+    }
+
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
+    {
+        $this->users->update($user, $request->validated(), $request->user(), $this->events->active());
+
+        return back()->with('toast', Toast::success('Data akun diperbarui'));
+    }
+
+    public function resetPassword(User $user): RedirectResponse
+    {
+        $password = $this->users->resetPassword($user, $this->events->active());
+
+        return back()->with('toast', Toast::success(
+            'Password direset',
+            "{$user->name} — password baru: {$password} (catat sekarang, tidak akan ditampilkan lagi)",
         ));
     }
 

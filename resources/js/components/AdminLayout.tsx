@@ -12,6 +12,7 @@ import {
   MonitorPlay,
   ScanLine,
   SlidersHorizontal,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { to: '/lucky-draw/control', label: 'Lucky Draw', icon: SlidersHorizontal },
   { to: '/winners', label: 'Pemenang', icon: Award },
   { to: '/events', label: 'Acara', icon: CalendarDays, perm: 'manageEvents' },
+  { to: '/users', label: 'Akun', icon: UserCog, perm: 'manageUsers' },
 ] as const;
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
