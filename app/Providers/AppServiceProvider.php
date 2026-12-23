@@ -27,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
         // The screens read plain arrays/objects, not Laravel's {"data": ...} envelope.
         JsonResource::withoutWrapping();
 
+        // Inertia DevTools writes every request's props to disk; our `pim` prop is large (megabytes) and it ran PHP out of memory.
+        config(['inertia.devtools.enabled' => false]);
+
         // Catch N+1 queries and silently dropped fields while developing and testing; never in production.
         Model::preventLazyLoading(! $this->app->isProduction());
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());

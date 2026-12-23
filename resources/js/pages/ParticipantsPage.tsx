@@ -332,7 +332,7 @@ export const ParticipantsPage: React.FC = () => {
       {/* Table */}
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="table-cards w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-[#F8FAFD] text-xs font-medium text-slate-600">
               <tr>
                 <th className="w-10 px-4 py-3">
@@ -368,7 +368,7 @@ export const ParticipantsPage: React.FC = () => {
                   const rowNo = (safePage - 1) * PAGE_SIZE + idx + 1;
                   return (
                     <tr key={p.id} className={`hover:bg-slate-50/80 ${!p.active ? 'opacity-55' : ''}`}>
-                      <td className="px-4 py-2.5">
+                      <td data-label="" className="px-4 py-2.5">
                         <input
                           type="checkbox"
                           checked={selectedIds.includes(p.id)}
@@ -376,26 +376,26 @@ export const ParticipantsPage: React.FC = () => {
                           className="h-4 w-4 rounded border-slate-300"
                         />
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-xs text-slate-500 tabular-nums">{rowNo}</td>
-                      <td className="px-3 py-2.5 font-medium text-[#102A43] whitespace-nowrap">{p.name}</td>
-                      <td className="px-3 py-2.5 font-mono text-xs font-medium text-[#102A43] tabular-nums">
+                      <td data-label="No" className="px-3 py-2.5 font-mono text-xs text-slate-500 tabular-nums">{rowNo}</td>
+                      <td data-label="Nama" className="px-3 py-2.5 font-medium text-[#102A43] whitespace-nowrap">{p.name}</td>
+                      <td data-label="Badge" className="px-3 py-2.5 font-mono text-xs font-medium text-[#102A43] tabular-nums">
                         {p.badge}
                       </td>
-                      <td className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">{p.unitKerja}</td>
-                      <td className="px-3 py-2.5 font-mono text-xs text-slate-500 tabular-nums">
+                      <td data-label="Unit Kerja" className="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">{p.unitKerja}</td>
+                      <td data-label="Kartu" className="px-3 py-2.5 font-mono text-xs text-slate-500 tabular-nums">
                         {permissions.exportCardNumber ? p.cardNumber || '—' : '••••••••'}
                       </td>
-                      <td className="px-3 py-2.5 text-xs font-semibold">
+                      <td data-label="Kategori" className="px-3 py-2.5 text-xs font-semibold">
                         <span className={p.category === 'TKO' ? 'text-[#004B87]' : 'text-amber-700'}>
                           {p.category}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-xs">
+                      <td data-label="Kehadiran" className="px-3 py-2.5 text-xs">
                         <span className={p.attended ? 'text-emerald-700 font-medium' : 'text-slate-400'}>
                           {p.attended ? 'Hadir' : 'Belum hadir'}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-xs font-medium whitespace-nowrap">
+                      <td data-label="Status Undian" className="px-3 py-2.5 text-xs font-medium whitespace-nowrap">
                         {!p.active ? (
                           <span className="text-slate-400">Nonaktif</span>
                         ) : win ? (
@@ -413,7 +413,7 @@ export const ParticipantsPage: React.FC = () => {
                         )}
                       </td>
                       {permissions.manageParticipants && (
-                        <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                        <td data-label="Aksi" className="px-4 py-2.5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"

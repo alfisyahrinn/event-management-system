@@ -287,7 +287,7 @@ export const WinnersPage: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="table-cards w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-[#F8FAFD] text-xs font-medium text-slate-600">
                 <tr>
                   <th className="px-4 py-3 w-14">No</th>
@@ -306,10 +306,10 @@ export const WinnersPage: React.FC = () => {
                       r.status === 'DISQUALIFIED' || r.status === 'CANCELLED_RETURNED' ? 'opacity-60' : ''
                     }`}
                   >
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-400 tabular-nums">
+                    <td data-label="No" className="px-4 py-3 font-mono text-xs font-semibold text-slate-400 tabular-nums">
                       {String(i + 1).padStart(2, '0')}
                     </td>
-                    <td className="px-3 py-3">
+                    <td data-label="Pemenang" className="px-3 py-3">
                       <div className="flex items-center gap-2">
                         <span
                           className={`h-2 w-2 rounded-full shrink-0 ${
@@ -329,12 +329,12 @@ export const WinnersPage: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-xs text-slate-600">{r.participantUnit}</td>
-                    <td className="px-3 py-3 text-xs">
+                    <td data-label="Unit Kerja" className="px-3 py-3 text-xs text-slate-600">{r.participantUnit}</td>
+                    <td data-label="Hadiah" className="px-3 py-3 text-xs">
                       <div className="font-semibold text-[#102A43]">{r.prizeTierName}</div>
                       <div className="text-slate-500">{r.prizeProductName}</div>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                    <td data-label="Waktu WIB" className="px-3 py-2.5 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">
                       {new Date(r.drawnAt).toLocaleTimeString('id-ID', {
                         timeZone: 'Asia/Jakarta',
                         hour: '2-digit',
@@ -342,7 +342,7 @@ export const WinnersPage: React.FC = () => {
                         second: '2-digit',
                       })}
                     </td>
-                    <td className="px-4 py-2.5 text-right text-xs font-semibold whitespace-nowrap">
+                    <td data-label="Status" className="px-4 py-2.5 text-right text-xs font-semibold whitespace-nowrap">
                       {r.status === 'CONFIRMED' ? (
                         <span className="text-emerald-700">Terkonfirmasi</span>
                       ) : r.status === 'PENDING' ? (

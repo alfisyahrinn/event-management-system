@@ -63,7 +63,7 @@ export const ActivityLogsPage: React.FC = () => {
 
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="table-cards w-full text-left text-xs">
             <thead className="border-b border-slate-200 bg-[#F8FAFD] text-slate-600">
               <tr>
                 <th className="px-4 py-3">Waktu WIB</th>
@@ -76,16 +76,16 @@ export const ActivityLogsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {rows.slice(0, 120).map((l) => (
                 <tr key={l.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-2.5 font-mono text-slate-500 tabular-nums whitespace-nowrap">
+                  <td data-label="Waktu WIB" className="px-4 py-2.5 font-mono text-slate-500 tabular-nums whitespace-nowrap">
                     {new Date(l.timestamp).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td data-label="Pengguna" className="px-3 py-2.5 whitespace-nowrap">
                     <div className="font-semibold text-[#102A43]">{l.actorName}</div>
                     <div className="text-[11px] text-slate-500">{ROLE_LABELS[l.actorRole]}</div>
                   </td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-[#004B87]">{l.category}</td>
-                  <td className="px-3 py-2.5 font-semibold text-[#102A43] whitespace-nowrap">{l.action}</td>
-                  <td className="px-4 py-2.5 text-slate-600">{l.description}</td>
+                  <td data-label="Kategori" className="px-3 py-2.5 font-mono text-[11px] text-[#004B87]">{l.category}</td>
+                  <td data-label="Aksi" className="px-3 py-2.5 font-semibold text-[#102A43] whitespace-nowrap">{l.action}</td>
+                  <td data-label="Deskripsi" className="px-4 py-2.5 text-slate-600">{l.description}</td>
                 </tr>
               ))}
             </tbody>

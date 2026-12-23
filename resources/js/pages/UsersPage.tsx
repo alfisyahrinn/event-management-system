@@ -92,7 +92,7 @@ export const UsersPage: React.FC = () => {
       {/* Users Table */}
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="table-cards w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-[#F8FAFD] text-xs font-medium text-slate-600">
               <tr>
                 <th className="px-4 py-3">Nama</th>
@@ -106,13 +106,13 @@ export const UsersPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {state.users.map((u) => (
                 <tr key={u.id} className={!u.active ? 'opacity-55' : ''}>
-                  <td className="px-4 py-3 font-medium text-[#102A43]">{u.name}</td>
-                  <td className="px-3 py-3 text-xs">
+                  <td data-label="Nama" className="px-4 py-3 font-medium text-[#102A43]">{u.name}</td>
+                  <td data-label="Username / Email" className="px-3 py-3 text-xs">
                     <div className="font-mono text-[#102A43]">{u.username}</div>
                     <div className="text-slate-500">{u.email}</div>
                   </td>
-                  <td className="px-3 py-3 text-xs text-slate-600">{u.unit}</td>
-                  <td className="px-3 py-3 text-xs">
+                  <td data-label="Unit Kerja" className="px-3 py-3 text-xs text-slate-600">{u.unit}</td>
+                  <td data-label="Peran" className="px-3 py-3 text-xs">
                     {permissions.manageUsers ? (
                       <select
                         value={u.role}
@@ -131,13 +131,13 @@ export const UsersPage: React.FC = () => {
                       <span className="font-medium text-[#004B87]">{ROLE_LABELS[u.role]}</span>
                     )}
                   </td>
-                  <td className="px-3 py-3 text-xs font-medium">
+                  <td data-label="Status" className="px-3 py-3 text-xs font-medium">
                     <span className={u.active ? 'text-emerald-700' : 'text-slate-400'}>
                       {u.active ? 'Aktif' : 'Nonaktif'}
                     </span>
                   </td>
                   {permissions.manageUsers && (
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <td data-label="Aksi" className="px-4 py-3 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => openEdit(u)}

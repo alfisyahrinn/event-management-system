@@ -324,7 +324,7 @@ export const AttendancePage: React.FC = () => {
               Riwayat Scan Terbaru
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="table-cards w-full text-left text-xs">
                 <thead className="bg-[#F8FAFD] border-b border-slate-200 text-slate-600">
                   <tr>
                     <th className="px-4 py-2.5">Jam WIB</th>
@@ -338,13 +338,13 @@ export const AttendancePage: React.FC = () => {
                 <tbody className="divide-y divide-slate-100">
                   {eventAttendance.slice(0, 12).map((a) => (
                     <tr key={a.id}>
-                      <td className="px-4 py-2 font-mono tabular-nums text-slate-500">
+                      <td data-label="Jam WIB" className="px-4 py-2 font-mono tabular-nums text-slate-500">
                         {new Date(a.checkedInAt).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' })}
                       </td>
-                      <td className="px-3 py-2 font-medium text-[#102A43]">{a.name}</td>
-                      <td className="px-3 py-2 font-mono">{a.badge}</td>
-                      <td className="px-3 py-2 font-semibold">{a.category}</td>
-                      <td className="px-4 py-2">
+                      <td data-label="Nama" className="px-3 py-2 font-medium text-[#102A43]">{a.name}</td>
+                      <td data-label="Badge" className="px-3 py-2 font-mono">{a.badge}</td>
+                      <td data-label="Kategori" className="px-3 py-2 font-semibold">{a.category}</td>
+                      <td data-label="Topi" className="px-4 py-2">
                         {a.category === 'TKO' ? (
                           a.hatDistributed ? (
                             <span className="text-emerald-700 font-medium">Sudah Diserahkan</span>
@@ -356,7 +356,7 @@ export const AttendancePage: React.FC = () => {
                         )}
                       </td>
                       {permissions.manageAttendance && (
-                        <td className="px-4 py-2 text-right">
+                        <td data-label="Aksi" className="px-4 py-2 text-right">
                           <button
                             type="button"
                             onClick={() => setDeleteTarget({ id: a.id, name: a.name })}
@@ -423,7 +423,7 @@ export const AttendancePage: React.FC = () => {
 
           <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="table-cards w-full text-left text-xs">
                 <thead className="bg-[#F8FAFD] border-b border-slate-200 text-slate-600">
                   <tr>
                     <th className="px-4 py-3">Nama</th>
@@ -437,18 +437,18 @@ export const AttendancePage: React.FC = () => {
                 <tbody className="divide-y divide-slate-100">
                   {filteredTko.slice(0, 40).map((p) => (
                     <tr key={p.id}>
-                      <td className="px-4 py-2.5 font-medium text-[#102A43]">{p.name}</td>
-                      <td className="px-3 py-2.5 font-mono">{p.badge}</td>
-                      <td className="px-3 py-2.5 text-slate-600">{p.unitKerja}</td>
-                      <td className="px-3 py-2.5">{p.attended ? 'Hadir' : 'Belum Hadir'}</td>
-                      <td className="px-3 py-2.5 font-medium">
+                      <td data-label="Nama" className="px-4 py-2.5 font-medium text-[#102A43]">{p.name}</td>
+                      <td data-label="Badge" className="px-3 py-2.5 font-mono">{p.badge}</td>
+                      <td data-label="Unit Kerja" className="px-3 py-2.5 text-slate-600">{p.unitKerja}</td>
+                      <td data-label="Kehadiran" className="px-3 py-2.5">{p.attended ? 'Hadir' : 'Belum Hadir'}</td>
+                      <td data-label="Status Topi" className="px-3 py-2.5 font-medium">
                         {p.hatDistributed ? (
                           <span className="text-emerald-700">Sudah Diserahkan</span>
                         ) : (
                           <span className="text-amber-700">Belum Diambil</span>
                         )}
                       </td>
-                      <td className="px-4 py-2.5 text-right">
+                      <td data-label="Aksi" className="px-4 py-2.5 text-right">
                         {!p.hatDistributed && (
                           <button
                             type="button"

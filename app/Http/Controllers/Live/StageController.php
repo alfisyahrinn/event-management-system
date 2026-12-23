@@ -10,11 +10,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Live\HeartbeatRequest;
 use App\Http\Requests\Live\StageCommandRequest;
 use App\Http\Requests\Live\StagePatchRequest;
+use App\Http\Resources\AttendanceRecordResource;
 use App\Http\Resources\DrawResultResource;
 use App\Http\Resources\PrizeResource;
 use App\Http\Resources\StageStateResource;
+use App\Models\AttendanceRecord;
 use App\Models\DrawResult;
 use App\Models\Event;
+use App\Models\Participant;
 use App\Models\StageState;
 use App\Services\AttendanceService;
 use App\Services\Doorbell;
@@ -113,10 +116,24 @@ final class StageController extends Controller
         return response()->json($payload);
     }
 
-    /** The latest RFID tap (no card number). Small on purpose: the monitor asks for it the moment the bell rings. */
-    public function lastScan(Event $event): JsonResponse
+    /**
+     * Everything the front-of-house monitor needs after a tap, in one small answer (no card numbers, no full lists):
+     * the tap itself, the headcount and the latest check-ins.
+     */
+    public function lastScan(Request $request, Event $event): JsonResponse
     {
-        return response()->json(['lastScan' => Cache::get(AttendanceService::lastScanKey($event->id))]);
+        $request->attributes->set('pim.show_card_numbers', false);
+
+        $active = Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Official)->where('is_active', true);
+        $recent = AttendanceRecord::query()->where('event_id', $event->id)->with('participant')
+            ->orderByDesc('checked_in_at')->limit(5)->get();
+
+        return response()->json([
+            'lastScan' => Cache::get(AttendanceService::lastScanKey($event->id)),
+            'attendance' => ['attended' => (clone $active)->whereNotNull('attended_at')->count(), 'total' => $active->count()],
+            'recent' => AttendanceRecordResource::collection($recent)->resolve($request),
+            'dataVersion' => Doorbell::dataVersion($event->id),
+        ]);
     }
 
     private function respond(Request $request, StageState $state): JsonResponse

@@ -37,12 +37,15 @@ final class Doorbell
         $this->safely(fn () => DataChanged::dispatch($eventId, $scope));
     }
 
+    /** Rings after the HTTP response has been sent, so the operator never waits for the WebSocket service. */
     private function safely(callable $ring): void
     {
-        try {
-            $ring();
-        } catch (Throwable $e) {
-            Log::warning('Realtime doorbell failed: '.$e->getMessage());
-        }
+        defer(function () use ($ring): void {
+            try {
+                $ring();
+            } catch (Throwable $e) {
+                Log::warning('Realtime doorbell failed: '.$e->getMessage());
+            }
+        });
     }
 }

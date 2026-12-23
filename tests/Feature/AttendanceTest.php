@@ -11,6 +11,7 @@ use App\Services\AttendanceService;
 use App\Services\Doorbell;
 use App\Services\StageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -129,6 +130,7 @@ class AttendanceTest extends TestCase
         \Illuminate\Support\Facades\Event::fake([StageChanged::class]);
 
         app(Doorbell::class)->stage($state);
+        app(DeferredCallbackCollection::class)->invoke(); // the bell rings after the response
 
         \Illuminate\Support\Facades\Event::assertDispatched(StageChanged::class, function (StageChanged $e): bool {
             $payload = json_encode($e->broadcastWith());

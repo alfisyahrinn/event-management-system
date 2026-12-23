@@ -111,7 +111,7 @@ export const ReportsPage: React.FC = () => {
         {/* Prize Quota Table */}
         <div>
           <h3 className="text-sm font-bold text-[#102A43] mb-3">Rekapitulasi Kategori Hadiah</h3>
-          <table className="w-full text-left text-xs border border-slate-200">
+          <table className="table-cards w-full text-left text-xs border border-slate-200">
             <thead className="bg-[#004B87] text-white">
               <tr>
                 <th className="px-3 py-2">Urutan</th>
@@ -128,12 +128,12 @@ export const ReportsPage: React.FC = () => {
                 const pend = results.filter((r) => r.prizeId === p.id && r.status === 'PENDING').length;
                 return (
                   <tr key={p.id}>
-                    <td className="px-3 py-2 font-mono">{p.order}</td>
-                    <td className="px-3 py-2 font-medium">{p.tierName}</td>
-                    <td className="px-3 py-2">{p.productName}</td>
-                    <td className="px-3 py-2 text-right font-mono tabular-nums">{p.quota}</td>
-                    <td className="px-3 py-2 text-right font-mono tabular-nums">{c}</td>
-                    <td className="px-3 py-2 text-right font-mono tabular-nums">{Math.max(0, p.quota - c - pend)}</td>
+                    <td data-label="Urutan" className="px-3 py-2 font-mono">{p.order}</td>
+                    <td data-label="Tingkatan" className="px-3 py-2 font-medium">{p.tierName}</td>
+                    <td data-label="Nama Hadiah" className="px-3 py-2">{p.productName}</td>
+                    <td data-label="Kuota" className="px-3 py-2 text-right font-mono tabular-nums">{p.quota}</td>
+                    <td data-label="Terkonfirmasi" className="px-3 py-2 text-right font-mono tabular-nums">{c}</td>
+                    <td data-label="Sisa" className="px-3 py-2 text-right font-mono tabular-nums">{Math.max(0, p.quota - c - pend)}</td>
                   </tr>
                 );
               })}
@@ -149,7 +149,7 @@ export const ReportsPage: React.FC = () => {
               Belum ada pemenang terkonfirmasi.
             </div>
           ) : (
-            <table className="w-full text-left text-xs border border-slate-200">
+            <table className="table-cards w-full text-left text-xs border border-slate-200">
               <thead className="bg-slate-100 text-[#102A43]">
                 <tr>
                   <th className="px-3 py-2">No</th>
@@ -163,12 +163,12 @@ export const ReportsPage: React.FC = () => {
               <tbody className="divide-y divide-slate-200">
                 {confirmed.map((r, i) => (
                   <tr key={r.id}>
-                    <td className="px-3 py-2 font-mono">{i + 1}</td>
-                    <td className="px-3 py-2">{r.prizeTierName} — {r.prizeProductName}</td>
-                    <td className="px-3 py-2 font-semibold">{r.participantName}</td>
-                    <td className="px-3 py-2 font-mono">{r.participantBadge}</td>
-                    <td className="px-3 py-2">{r.participantUnit}</td>
-                    <td className="px-3 py-2">{r.participantCategory}</td>
+                    <td data-label="No" className="px-3 py-2 font-mono">{i + 1}</td>
+                    <td data-label="Hadiah" className="px-3 py-2">{r.prizeTierName} — {r.prizeProductName}</td>
+                    <td data-label="Nama" className="px-3 py-2 font-semibold">{r.participantName}</td>
+                    <td data-label="Badge" className="px-3 py-2 font-mono">{r.participantBadge}</td>
+                    <td data-label="Unit Kerja" className="px-3 py-2">{r.participantUnit}</td>
+                    <td data-label="Kategori" className="px-3 py-2">{r.participantCategory}</td>
                   </tr>
                 ))}
               </tbody>

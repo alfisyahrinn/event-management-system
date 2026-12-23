@@ -89,7 +89,7 @@ export const MerchandisePage: React.FC = () => {
 
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="table-cards w-full text-left text-xs">
             <thead className="bg-[#F8FAFD] border-b border-slate-200 text-slate-600">
               <tr>
                 <th className="px-4 py-3">Nama</th>
@@ -103,18 +103,18 @@ export const MerchandisePage: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {filtered.slice(0, 30).map((p) => (
                 <tr key={p.id}>
-                  <td className="px-4 py-2.5 font-medium text-[#102A43]">{p.name}</td>
-                  <td className="px-3 py-2.5 font-mono">{p.badge}</td>
-                  <td className="px-3 py-2.5 text-slate-600">{p.unitKerja}</td>
-                  <td className="px-3 py-2.5">{p.attended ? 'Hadir' : 'Belum Hadir'}</td>
-                  <td className="px-3 py-2.5 font-medium">
+                  <td data-label="Nama" className="px-4 py-2.5 font-medium text-[#102A43]">{p.name}</td>
+                  <td data-label="Badge" className="px-3 py-2.5 font-mono">{p.badge}</td>
+                  <td data-label="Unit Kerja" className="px-3 py-2.5 text-slate-600">{p.unitKerja}</td>
+                  <td data-label="Kehadiran" className="px-3 py-2.5">{p.attended ? 'Hadir' : 'Belum Hadir'}</td>
+                  <td data-label="Status Topi" className="px-3 py-2.5 font-medium">
                     {p.hatDistributed ? (
                       <span className="text-emerald-700">Sudah Diserahkan</span>
                     ) : (
                       <span className="text-amber-700">Belum Diambil</span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-right">
+                  <td data-label="Aksi" className="px-4 py-2.5 text-right">
                     {!p.hatDistributed && permissions.manageAttendance && (
                       <button
                         type="button"

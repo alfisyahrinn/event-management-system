@@ -26,7 +26,8 @@ export const AttendanceDisplayPage: React.FC = () => {
     [state.attendanceRecords, ev.id],
   );
   const participants = state.participants.filter((p) => p.eventId === ev.id && p.active);
-  const attendedCount = participants.filter((p) => p.attended).length;
+  const attendedCount = state.attendanceCounts?.attended ?? participants.filter((p) => p.attended).length;
+  const totalCount = state.attendanceCounts?.total ?? participants.length;
 
   // Every tap is shown (new check-in, already checked in, unknown card), but only taps that happen after this page opened.
   const seenIdRef = useRef<string | null | undefined>(undefined);
@@ -86,7 +87,7 @@ export const AttendanceDisplayPage: React.FC = () => {
           <div className="text-[1.6vh] uppercase tracking-[0.2em] text-blue-100/75">Peserta Hadir</div>
           <div className="font-mono text-[4.5vh] font-extrabold text-[#FFDA55] tabular-nums">
             {attendedCount}
-            <span className="text-[2.5vh] text-blue-100/70"> / {participants.length}</span>
+            <span className="text-[2.5vh] text-blue-100/70"> / {totalCount}</span>
           </div>
         </div>
       </header>

@@ -827,9 +827,18 @@ function useLiveSync(
   const latest = useRef(state);
   latest.current = state;
 
+  // The front-of-house monitor never reloads the whole participant list for a tap: one small request is enough.
+  const isAttendanceScreen = usePage().component === 'AttendanceDisplay';
   const syncLastScan = useCallback(async () => {
-    const result = await api<{ lastScan: LastScan | null }>('GET', `/live/events/${eventId}/last-scan`);
-    if (!failed(result)) patch((s) => ({ ...s, lastScan: result.data.lastScan }));
+    const result = await api<{
+      lastScan: LastScan | null;
+      attendance: { attended: number; total: number };
+      recent: AttendanceRecord[];
+      dataVersion: number;
+    }>('GET', `/live/events/${eventId}/last-scan`);
+    if (failed(result)) return;
+    const { lastScan, attendance, recent, dataVersion } = result.data;
+    patch((s) => ({ ...s, lastScan, attendanceCounts: attendance, attendanceRecords: recent, dataVersion }));
   }, [eventId, patch]);
 
   // Several rings in a row (a draw sends a few) become one reload.
@@ -861,7 +870,7 @@ function useLiveSync(
     if (e.scope === 'draw' || e.scope === 'winner' || e.scope === 'simulation') void syncStage();
     // The tap itself never travels over the public channel: ask for it (small), then let the full lists follow.
     if (e.scope === 'attendance') void syncLastScan();
-    reloadSoon();
+    if (!(e.scope === 'attendance' && isAttendanceScreen)) reloadSoon();
   });
 
   // Big screens and a draw in progress need the quickest updates; an idle admin page can relax.
@@ -882,7 +891,10 @@ function useLiveSync(
       );
       if (!stopped && !failed(result)) {
         if (result.data.stage) applyStage(result.data.stage);
-        if (result.data.dataVersion !== known.current.dataVersion) reloadSoon();
+        if (result.data.dataVersion !== known.current.dataVersion) {
+          if (isAttendanceScreen) void syncLastScan();
+          else reloadSoon();
+        }
         else if (result.data.sequence !== known.current.sequence && !result.data.stage) void syncStage();
       }
       // A poll never starts before the previous one is answered, so a slow server is not flooded.
@@ -894,5 +906,5 @@ function useLiveSync(
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [live, eventId, connected, reloadSoon, syncStage, applyStage]);
+  }, [live, eventId, connected, reloadSoon, syncStage, applyStage, isAttendanceScreen, syncLastScan]);
 }

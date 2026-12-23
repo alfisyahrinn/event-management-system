@@ -353,4 +353,6 @@ export interface PimSnapshot extends PimAppState {
   permissions: RolePermissions;
   /** Changes whenever attendance or draw data changes; screens compare it to know when to reload. */
   dataVersion?: number;
+  /** Headcount sent by the light monitor endpoint (the monitor does not load the full participant list). */
+  attendanceCounts?: { attended: number; total: number };
 }
