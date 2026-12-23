@@ -22,7 +22,7 @@ composer install
 npm install
 cp .env.example .env            # lalu isi DB_* dan REVERB_APP_KEY / REVERB_APP_SECRET
 php artisan key:generate
-php artisan migrate --seed      # tabel + akun superadmin + 2 acara + 12 hadiah
+php artisan migrate --seed      # tabel + akun superadmin + acara Town Hall 2027 (12 hadiah, 1.736 peserta)
 php artisan storage:link        # agar foto hadiah yang di-upload bisa dibuka
 npm run build                   # atau: npm run dev (saat mengembangkan)
 
