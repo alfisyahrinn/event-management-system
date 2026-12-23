@@ -169,14 +169,14 @@ function drawLogos(g, logos, cx, y, h, gap) {
 export function cardFront({ name, badge, dept, prize, slot }, logos = null, c = canvas(1600, 1008)[0]) {
   const W = c.width, H = c.height, g = c.getContext('2d');
   const bg = g.createRadialGradient(W * 0.38, H / 2, 40, W * 0.38, H / 2, W * 0.75);
-  bg.addColorStop(0, '#4F93F0'); bg.addColorStop(0.5, '#0C4DA4'); bg.addColorStop(1, '#042956');
+  bg.addColorStop(0, '#2C6FCB'); bg.addColorStop(0.5, '#0A3F86'); bg.addColorStop(1, '#031F44');
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
   // rays
-  g.save(); g.translate(W * 0.38, H / 2); g.fillStyle = 'rgba(255,255,255,0.07)';
+  g.save(); g.translate(W * 0.38, H / 2); g.fillStyle = 'rgba(255,255,255,0.035)';
   for (let i = 0; i < 24; i++) { g.rotate(Math.PI / 12); g.beginPath(); g.moveTo(0, 0); g.lineTo(2000, -110); g.lineTo(2000, 110); g.closePath(); g.fill(); }
   g.restore();
   const glow = g.createRadialGradient(W * 0.38, H / 2, 0, W * 0.38, H / 2, 520);
-  glow.addColorStop(0, 'rgba(127,184,255,0.55)'); glow.addColorStop(1, 'rgba(127,184,255,0)');
+  glow.addColorStop(0, 'rgba(127,184,255,0.18)'); glow.addColorStop(1, 'rgba(127,184,255,0)');
   g.fillStyle = glow; g.fillRect(0, 0, W, H);
   // gold frame
   g.strokeStyle = '#FFE58A'; g.lineWidth = 14; roundRect(g, 34, 34, W - 68, H - 68, 52); g.stroke();
@@ -196,7 +196,7 @@ export function cardFront({ name, badge, dept, prize, slot }, logos = null, c = 
   // name: shrink to fit the main area
   let size = 112; g.font = `800 ${size}px ${FONT}`;
   while (g.measureText(name.toUpperCase()).width > sx - 220 && size > 56) { size -= 4; g.font = `800 ${size}px ${FONT}`; }
-  g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = 18; g.fillText(name.toUpperCase(), mid, 460); g.shadowBlur = 0;
+  g.shadowColor = 'rgba(2,20,50,0.85)'; g.shadowBlur = 22; g.fillText(name.toUpperCase(), mid, 460); g.fillText(name.toUpperCase(), mid, 460); g.shadowBlur = 0;
   g.fillStyle = '#FFDA55'; g.font = `800 64px ${FONT}`; g.fillText(`No. Badge ${badge}`, mid, 560);
   g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = `700 30px ${FONT}`; g.letterSpacing = '8px'; g.fillText('DEPARTEMEN', mid, 680);
   g.letterSpacing = '0px'; g.fillStyle = '#FFFFFF'; g.font = `700 60px ${FONT}`; g.fillText(dept, mid, 760);

@@ -178,7 +178,9 @@ export function createBoxScene(container, { onCount = () => {}, onLanded = () =>
   const WINNER = { name: '', badge: '', dept: '', prize: '', slot: '1' };
   const frontCanvas = cardFront(WINNER), backCanvas = cardBack();
   const frontTex = toTexture(frontCanvas, renderer), backTex = toTexture(backCanvas, renderer), backMat = plastic(backTex);
-  const card = makeCard(plastic(frontTex), backMat); card.visible = false; scene.add(card);
+  const frontMat = plastic(frontTex); // calmer sheen on the front so the winner's name stays readable
+  Object.assign(frontMat, { clearcoat: 0.25, iridescence: 0, specularIntensity: 0.3, roughness: 0.5 });
+  const card = makeCard(frontMat, backMat); card.visible = false; scene.add(card);
   const holoTex = toTexture(holoFoil(), renderer); holoTex.wrapS = holoTex.wrapT = THREE.RepeatWrapping;
   const glintTex = toTexture(glintBand(), renderer);
   const overlay = (map, opacity, z) => {
