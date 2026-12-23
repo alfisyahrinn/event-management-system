@@ -317,40 +317,31 @@ function sanitizeFileSegment(raw: string): string {
 }
 
 function buildCategoryLetterheadSection(params: {
-  prize: Prize;
-  winners: DrawResult[];
+  rows: { prize: Prize; r: DrawResult }[];
+  single: Prize | null;
   eventName: string;
   eventYear: number;
   dateLabel: string;
-  pageBreakAfter: boolean;
 }): string {
-  const { prize, winners, eventName, eventYear, dateLabel, pageBreakAfter } = params;
-  const rowsHtml = winners
-    .map((r, idx) => {
+  const { rows, single, eventName, eventYear, dateLabel } = params;
+  const rowsHtml = rows
+    .map(({ prize, r }, idx) => {
       const timeStr = new Date(r.drawnAt).toLocaleTimeString('id-ID', {
         timeZone: 'Asia/Jakarta',
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
       });
-      const statusText =
-        r.status === 'CONFIRMED'
-          ? 'Terkonfirmasi'
-          : r.status === 'PENDING'
-          ? 'Menunggu Konfirmasi'
-          : r.status === 'DISQUALIFIED'
-          ? 'Gugur'
-          : 'Batal';
       return `
         <tr>
           <td style="border:1px solid #334155;padding:7px 6px;text-align:center;vertical-align:middle;font-size:10pt;">${idx + 1}</td>
+          <td style="border:1px solid #334155;padding:7px 8px;text-align:left;vertical-align:middle;font-size:9.5pt;">${prize.isGrandPrize ? 'GRAND — ' : ''}${escapeHtml(prize.tierName)}<br/>${escapeHtml(prize.productName)}</td>
           <td style="border:1px solid #334155;padding:7px 8px;text-align:center;vertical-align:middle;font-size:10pt;font-weight:bold;mso-number-format:'\\@';">${escapeHtml(r.participantBadge)}</td>
           <td style="border:1px solid #334155;padding:7px 10px;text-align:left;vertical-align:middle;font-size:10pt;font-weight:bold;">${escapeHtml(r.participantName)}</td>
           <td style="border:1px solid #334155;padding:7px 8px;text-align:left;vertical-align:middle;font-size:9.5pt;">${escapeHtml(r.participantUnit)}</td>
           <td style="border:1px solid #334155;padding:7px 6px;text-align:center;vertical-align:middle;font-size:9.5pt;">${escapeHtml(r.participantCategory)}</td>
           <td style="border:1px solid #334155;padding:7px 6px;text-align:center;vertical-align:middle;font-size:9.5pt;">${escapeHtml(timeStr)} WIB</td>
-          <td style="border:1px solid #334155;padding:7px 6px;text-align:center;vertical-align:middle;font-size:9.5pt;">${escapeHtml(statusText)}</td>
-          <td style="border:1px solid #334155;padding:7px 8px;height:38px;vertical-align:bottom;font-size:8.5pt;color:#64748B;">${idx + 1}. ........................</td>
+          <td style="border:1px solid #334155;padding:7px 8px;height:38px;"></td>
         </tr>`;
     })
     .join('');
@@ -358,12 +349,12 @@ function buildCategoryLetterheadSection(params: {
   const emptyRow = `
     <tr>
       <td colspan="8" style="border:1px solid #334155;padding:18px;text-align:center;font-style:italic;color:#64748B;">
-        Belum ada pemenang tercatat pada kategori hadiah ini.
+        Belum ada pemenang tercatat.
       </td>
     </tr>`;
 
   return `
-    <div style="${pageBreakAfter ? 'page-break-after:always;' : ''}margin-bottom:24px;">
+    <div style="margin-bottom:24px;">
       <table style="width:100%;border-collapse:collapse;font-family:Calibri,Arial,sans-serif;">
         <!-- KOP SURAT RESMI -->
         <tr>
@@ -391,44 +382,40 @@ function buildCategoryLetterheadSection(params: {
             DAFTAR PEMENANG LUCKY DRAW
           </td>
         </tr>
-        <tr>
-          <td colspan="8" style="padding:0 4px 10px 4px;text-align:center;font-size:10pt;color:#334155;">
-            ${prize.isGrandPrize ? '★ GRAND DOOR PRIZE ★ — ' : ''}Kategori: <strong>${escapeHtml(prize.tierName)} — ${escapeHtml(prize.productName)}</strong>
-          </td>
-        </tr>
+        <tr><td colspan="8" style="height:10px;"></td></tr>
 
         <!-- METADATA -->
         <tr>
           <td colspan="2" style="padding:3px 4px;font-size:9.5pt;color:#334155;"><strong>Nama Acara</strong></td>
           <td colspan="3" style="padding:3px 4px;font-size:9.5pt;color:#102A43;">: ${escapeHtml(eventName)}</td>
-          <td colspan="1" style="padding:3px 4px;font-size:9.5pt;color:#334155;"><strong>Kuota</strong></td>
-          <td colspan="2" style="padding:3px 4px;font-size:9.5pt;color:#102A43;">: ${winners.length} / ${prize.quota} Pemenang</td>
+          <td colspan="1" style="padding:3px 4px;font-size:9.5pt;color:#334155;"><strong>Jumlah Pemenang</strong></td>
+          <td colspan="2" style="padding:3px 4px;font-size:9.5pt;color:#102A43;">: ${rows.length} orang</td>
         </tr>
         <tr>
-          <td colspan="2" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#334155;"><strong>Kategori Hadiah</strong></td>
-          <td colspan="3" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#102A43;">: ${escapeHtml(prize.tierName)} — ${escapeHtml(prize.productName)}</td>
+          <td colspan="2" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#334155;"><strong>Hadiah</strong></td>
+          <td colspan="3" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#102A43;">: ${single ? `${escapeHtml(single.tierName)} — ${escapeHtml(single.productName)}` : 'Semua Hadiah'}</td>
           <td colspan="1" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#334155;"><strong>Tanggal Cetak</strong></td>
           <td colspan="2" style="padding:3px 4px 10px 4px;font-size:9.5pt;color:#102A43;">: ${escapeHtml(dateLabel)}</td>
         </tr>
 
         <!-- HEADER TABEL -->
         <tr>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 6px;font-size:9.5pt;text-align:center;width:36px;">No</th>
+          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:36px;">No</th>
+          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:170px;">Hadiah</th>
           <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:90px;">No. Badge</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 10px;font-size:9.5pt;text-align:left;width:190px;">Nama Lengkap</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:160px;">Unit Kerja</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 6px;font-size:9.5pt;text-align:center;width:72px;">Kategori</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 6px;font-size:9.5pt;text-align:center;width:88px;">Waktu Undi</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 6px;font-size:9.5pt;text-align:center;width:110px;">Status</th>
-          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:140px;">Tanda Tangan</th>
+          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:190px;">Nama Lengkap</th>
+          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:left;width:150px;">Unit Kerja</th>
+          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:60px;">Kat.</th>
+          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:88px;">Waktu Undi</th>
+          <th style="border:1px solid #003561;background:#004B87;color:#FFFFFF;padding:8px 8px;font-size:9.5pt;text-align:center;width:150px;">Tanda Tangan</th>
         </tr>
-        ${winners.length > 0 ? rowsHtml : emptyRow}
+        ${rows.length > 0 ? rowsHtml : emptyRow}
 
         <!-- SPASI & CATATAN -->
         <tr><td colspan="8" style="height:10px;"></td></tr>
         <tr>
           <td colspan="8" style="font-size:8.5pt;color:#475569;font-style:italic;padding:2px 4px;">
-            Demikian daftar pemenang kategori ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya. Penandatanganan dilakukan secara offline setelah dokumen dicetak.
+            Demikian daftar pemenang ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya. Penandatanganan dilakukan secara offline setelah dokumen dicetak.
           </td>
         </tr>
         <tr><td colspan="8" style="height:18px;"></td></tr>
@@ -483,21 +470,20 @@ export function exportWinnersByCategoryExcel(params: {
 
   if (selectedPrizes.length === 0) return false;
 
-  const sectionsHtml = selectedPrizes
-    .map((prize, idx) => {
-      const winners = results
-        .filter((r) => r.prizeId === prize.id && (r.status === 'CONFIRMED' || r.status === 'PENDING'))
-        .sort((a, b) => a.slotIndex - b.slotIndex);
-      return buildCategoryLetterheadSection({
-        prize,
-        winners,
-        eventName,
-        eventYear,
-        dateLabel,
-        pageBreakAfter: idx < selectedPrizes.length - 1,
-      });
-    })
-    .join('\n');
+  const active = (r: DrawResult) => r.status === 'CONFIRMED' || r.status === 'PENDING';
+  const rows = selectedPrizes.flatMap((prize) =>
+    results
+      .filter((r) => r.prizeId === prize.id && active(r))
+      .sort((a, b) => a.slotIndex - b.slotIndex)
+      .map((r) => ({ prize, r })),
+  );
+  const sectionsHtml = buildCategoryLetterheadSection({
+    rows,
+    single: selectedPrizes.length === 1 ? selectedPrizes[0] : null,
+    eventName,
+    eventYear,
+    dateLabel,
+  });
 
   const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
 xmlns:x="urn:schemas-microsoft-com:office:excel"
@@ -537,7 +523,7 @@ ${sectionsHtml}
   const fileSuffix =
     selectedPrizes.length === 1
       ? `${sanitizeFileSegment(selectedPrizes[0].tierName)}_${sanitizeFileSegment(selectedPrizes[0].productName)}`
-      : `Semua_Kategori_${sanitizeFileSegment(eventName)}`;
+      : `Semua_Hadiah_${sanitizeFileSegment(eventName)}`;
 
   const blob = new Blob(['\ufeff', docHtml], {
     type: 'application/vnd.ms-excel;charset=utf-8',

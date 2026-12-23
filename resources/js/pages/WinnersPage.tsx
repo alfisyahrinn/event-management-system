@@ -66,6 +66,9 @@ export const WinnersPage: React.FC = () => {
       .filter((g) => g.winners.length > 0);
   }, [sortedPrizes, prizeFilter, eventResults]);
 
+  // One combined list for printing: every prize's winners, with the prize shown per row.
+  const printRows = printGroups.flatMap(({ prize, winners }) => winners.map((r) => ({ prize, r })));
+
   const printDateLabel = new Date().toLocaleDateString('id-ID', {
     timeZone: 'Asia/Jakarta',
     day: 'numeric',
@@ -360,14 +363,11 @@ export const WinnersPage: React.FC = () => {
 
       {/* Official Letterhead Print View (Kop Surat + Tabel per Kategori + Blok TTD Offline) */}
       <div className="hidden print:block text-[#102A43]">
-        {printGroups.length === 0 ? (
+        {printRows.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">Belum ada pemenang untuk dicetak.</div>
         ) : (
-          printGroups.map(({ prize, winners }, gIdx) => (
-            <section
-              key={prize.id}
-              className={`bg-white ${gIdx < printGroups.length - 1 ? 'break-after-page mb-8' : ''}`}
-            >
+          [0].map(() => (
+            <section key="all" className="bg-white">
               {/* Kop Surat */}
               <div className="h-1.5 w-full bg-[#004B87] mb-3" />
               <div className="flex items-center gap-4 border-b-4 border-double border-[#004B87] pb-3">
@@ -390,12 +390,6 @@ export const WinnersPage: React.FC = () => {
                 <div className="text-sm font-bold underline tracking-wide uppercase">
                   Daftar Pemenang Lucky Draw
                 </div>
-                <div className="text-xs text-slate-700 mt-0.5">
-                  {prize.isGrandPrize ? '★ GRAND DOOR PRIZE ★ — ' : ''}Kategori:{' '}
-                  <strong>
-                    {prize.tierName} — {prize.productName}
-                  </strong>
-                </div>
               </div>
 
               {/* Info Ringkas */}
@@ -404,10 +398,10 @@ export const WinnersPage: React.FC = () => {
                   <span className="font-semibold">Nama Acara:</span> {activeEvent.name}
                 </div>
                 <div className="text-right">
-                  <span className="font-semibold">Kuota:</span> {winners.length} / {prize.quota} Pemenang
+                  <span className="font-semibold">Jumlah Pemenang:</span> {printRows.length} orang
                 </div>
                 <div>
-                  <span className="font-semibold">Kategori Hadiah:</span> {prize.tierName} — {prize.productName}
+                  <span className="font-semibold">Hadiah:</span> {prizeFilter === 'ALL' ? 'Semua Hadiah' : printGroups[0]?.prize.productName}
                 </div>
                 <div className="text-right">
                   <span className="font-semibold">Tanggal Cetak:</span> {printDateLabel}
@@ -419,19 +413,26 @@ export const WinnersPage: React.FC = () => {
                 <thead>
                   <tr className="bg-[#004B87] text-white">
                     <th className="border border-[#003561] px-2 py-2 w-10 text-center">No</th>
+                    <th className="border border-[#003561] px-2 py-2 w-44 text-left">Hadiah</th>
                     <th className="border border-[#003561] px-2 py-2 w-24 text-center">No. Badge</th>
                     <th className="border border-[#003561] px-2.5 py-2 text-left">Nama Lengkap</th>
                     <th className="border border-[#003561] px-2 py-2 text-left">Unit Kerja</th>
                     <th className="border border-[#003561] px-2 py-2 w-16 text-center">Kategori</th>
                     <th className="border border-[#003561] px-2 py-2 w-24 text-center">Waktu Undi</th>
-                    <th className="border border-[#003561] px-2 py-2 w-28 text-center">Status</th>
                     <th className="border border-[#003561] px-2 py-2 w-36 text-center">Tanda Tangan</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {winners.map((r, idx) => (
-                    <tr key={r.id}>
+                  {printRows.map(({ prize, r }, idx) => (
+                    <tr key={r.id} className="break-inside-avoid">
                       <td className="border border-slate-700 px-2 py-2 text-center tabular-nums">{idx + 1}</td>
+                      <td className="border border-slate-700 px-2 py-2">
+                        <div className="font-semibold">
+                          {prize.isGrandPrize ? 'GRAND — ' : ''}
+                          {prize.tierName}
+                        </div>
+                        <div>{prize.productName}</div>
+                      </td>
                       <td className="border border-slate-700 px-2 py-2 text-center font-mono font-bold tabular-nums">
                         {r.participantBadge}
                       </td>
@@ -447,19 +448,14 @@ export const WinnersPage: React.FC = () => {
                         })}{' '}
                         WIB
                       </td>
-                      <td className="border border-slate-700 px-2 py-2 text-center">
-                        {r.status === 'CONFIRMED' ? 'Terkonfirmasi' : 'Pending'}
-                      </td>
-                      <td className="border border-slate-700 px-2 py-4 align-bottom text-[9px] text-slate-400">
-                        {idx + 1}. ........................
-                      </td>
+                      <td className="border border-slate-700 px-2 py-4" />
                     </tr>
                   ))}
                 </tbody>
               </table>
 
               <p className="mt-3 text-[10px] italic text-slate-600">
-                Demikian daftar pemenang kategori ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya. Penandatanganan dilakukan secara offline setelah dokumen dicetak.
+                Demikian daftar pemenang ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya. Penandatanganan dilakukan secara offline setelah dokumen dicetak.
               </p>
 
               {/* Blok TTD Offline */}
