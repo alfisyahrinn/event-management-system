@@ -784,7 +784,9 @@ function useLiveSync(
   known.current = { sequence: state.stageState.sequence, dataVersion: state.dataVersion ?? 0 };
 
   const wsStatus = useConnectionStatus();
-  const connected = wsStatus === 'connected';
+  // Without a WebSocket server (meta tag empty) the "null" Echo driver may still report "connected": never trust that, keep polling fast.
+  const hasWebSocket = Boolean(document.querySelector('meta[name="realtime"]')?.getAttribute('content'));
+  const connected = hasWebSocket && wsStatus === 'connected';
 
   const applyStage = useCallback(
     ({ stageState, drawResults, simulationResults, prizes }: StagePart) => {

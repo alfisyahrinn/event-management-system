@@ -40,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
             ->by(Str::lower((string) $request->input('username')).'|'.$request->ip()));
 
         // Scans and stage commands are frequent on event day; this only stops runaway loops.
-        RateLimiter::for('live', fn (Request $request): Limit => Limit::perMinute(1200)
+        RateLimiter::for('live', fn (Request $request): Limit => Limit::perMinute(6000)
             ->by($request->user()?->id ?? $request->ip()));
     }
 }
