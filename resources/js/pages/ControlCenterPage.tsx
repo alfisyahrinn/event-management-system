@@ -631,10 +631,12 @@ export const ControlCenterPage: React.FC = () => {
                       <span className="text-slate-500">Terundi: </span>
                       <strong className="text-[#102A43]">{prizeStats.active}/{prizeStats.quota}</strong>
                     </div>
-                    <div className="rounded-md bg-white px-2 py-1 border border-slate-200/70 tabular-nums">
-                      <span className="text-slate-500">Eligible: </span>
-                      <strong className="text-[#0068AC]">{eligibleParticipants.length}</strong>
-                    </div>
+                    {permissions.manageParticipants && (
+                      <div className="rounded-md bg-white px-2 py-1 border border-slate-200/70 tabular-nums">
+                        <span className="text-slate-500">Eligible: </span>
+                        <strong className="text-[#0068AC]">{eligibleParticipants.length}</strong>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

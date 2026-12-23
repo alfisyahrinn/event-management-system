@@ -198,8 +198,25 @@ export function cardFront({ name, badge, dept, prize, slot }, logos = null, c = 
   while (g.measureText(name.toUpperCase()).width > sx - 220 && size > 56) { size -= 4; g.font = `800 ${size}px ${FONT}`; }
   g.shadowColor = 'rgba(2,20,50,0.85)'; g.shadowBlur = 22; g.fillText(name.toUpperCase(), mid, 460); g.fillText(name.toUpperCase(), mid, 460); g.shadowBlur = 0;
   g.fillStyle = '#FFDA55'; g.font = `800 64px ${FONT}`; g.fillText(`No. Badge ${badge}`, mid, 560);
-  g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = `700 30px ${FONT}`; g.letterSpacing = '8px'; g.fillText('DEPARTEMEN', mid, 680);
-  g.letterSpacing = '0px'; g.fillStyle = '#FFFFFF'; g.font = `700 60px ${FONT}`; g.fillText(dept, mid, 760);
+  g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = `700 30px ${FONT}`; g.letterSpacing = '8px'; g.fillText('UNIT KERJA', mid, 680);
+  g.letterSpacing = '0px'; g.fillStyle = '#FFFFFF';
+  // department: one line if it fits, otherwise two balanced lines, shrinking until both fit the main area
+  const maxW = sx - 190, words = String(dept).split(' ');
+  let dSize = 60, lines = [String(dept)];
+  for (; dSize >= 30; dSize -= 4) {
+    g.font = `700 ${dSize}px ${FONT}`;
+    if (g.measureText(dept).width <= maxW) { lines = [String(dept)]; break; }
+    let best = null;
+    for (let k = 1; k < words.length; k++) {
+      const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+      const w = Math.max(g.measureText(a).width, g.measureText(b).width);
+      if (!best || w < best.w) best = { a, b, w };
+    }
+    if (best && best.w <= maxW) { lines = [best.a, best.b]; break; }
+    if (dSize <= 34) lines = best ? [best.a, best.b] : lines;
+  }
+  g.font = `700 ${dSize}px ${FONT}`;
+  lines.forEach((line, i) => g.fillText(line, mid, 750 + i * dSize * 1.2));
   // stub
   const st = sx + (W - sx) / 2;
   g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = `700 34px ${FONT}`; g.letterSpacing = '8px'; g.fillText('SLOT', st, 420);

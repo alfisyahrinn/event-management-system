@@ -168,19 +168,12 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
 
   useEffect(() => () => window.clearTimeout(confirmTimerRef.current), []);
 
-  // Box 3D: the last winner of a prize keeps its card on screen (no switch to the recap list)
-  const boxHoldLast =
-    isBox &&
-    Boolean(activePrize) &&
-    results.filter(
-      (r) => r.prizeId === activePrize?.id && (r.status === 'PENDING' || r.status === 'CONFIRMED'),
-    ).length >= (activePrize?.quota || 1);
-
+  // Box 3D: every winner's card stays CARD_SHOW_MS; after the last one the recap list of all winners takes over
   useEffect(() => {
-    if (!isBox || !popupResultId || boxHoldLast) return;
+    if (!isBox || !popupResultId) return;
     const t = window.setTimeout(() => setPopupResultId(null), CARD_SHOW_MS);
     return () => window.clearTimeout(t);
-  }, [isBox, popupResultId, boxHoldLast]);
+  }, [isBox, popupResultId]);
 
   // A held card must not keep hiding its winner once the operator moves to another prize or view
   useEffect(() => {
@@ -434,7 +427,6 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                   boxStyle={activePrize.boxStyle}
                   muted={!enableAudio || event.settings.audio.muted}
                   volume={(event.settings.audio.masterVolume / 100) * (event.settings.audio.sfxVolume / 100)}
-                  holdCard={boxHoldLast}
                   lowPower={compact}
                   onLanded={handleReelLanded}
                 />
@@ -714,7 +706,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
             // Box 3D: only the heading here; the box itself is a full-screen layer (see below the frame)
             if (isBox && !finished) {
               return (
-                <div className={`w-full h-full flex flex-col items-center justify-start ${compact ? 'pt-1' : 'pt-[2vh]'}`}>
+                <div className={`relative w-full h-full flex flex-col items-center justify-start ${compact ? 'pt-1' : 'pt-[2vh]'}`}>
                   <DrawHeading
                     prize={activePrize}
                     title={
@@ -725,6 +717,20 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                     big={false}
                     compact={compact}
                   />
+                  {drawnCount > 0 && (
+                    <div className={`absolute inset-x-0 z-[25] flex justify-center ${compact ? 'bottom-[1%]' : 'bottom-[2.5vh]'}`}>
+                      <div className="w-full max-w-[78%]">
+                        <WinnerList
+                          quota={quota}
+                          winners={prizeWinnersMap}
+                          currentSlot={displaySlotIndex}
+                          spinning={isSpinPhase}
+                          big={false}
+                          compact={compact}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             }
