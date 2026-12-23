@@ -162,7 +162,7 @@ export const ParticipantsImportPage: React.FC = () => {
           {fileName ? `File dimuat: ${fileName}` : 'Seret & lepas file Excel (.xlsx / .csv) di sini'}
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Atau klik untuk memilih file dari komputer Anda. Kolom wajib: Nama, Badge, Unit Kerja, Kategori (TKO/TKNO).
+          Atau klik untuk memilih file dari komputer Anda. Kolom wajib: Nama, Badge, Unit Kerja, Kategori (TKO/TKNO/Magang).
         </p>
       </div>
 

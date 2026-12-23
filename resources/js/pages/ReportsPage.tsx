@@ -89,10 +89,11 @@ export const ReportsPage: React.FC = () => {
             <div className="font-mono text-2xl font-bold text-[#102A43] tabular-nums">{participants.length}</div>
           </div>
           <div>
-            <div className="text-xs text-slate-500">TKO / TKNO</div>
+            <div className="text-xs text-slate-500">TKO / TKNO / Magang</div>
             <div className="font-mono text-2xl font-bold text-[#102A43] tabular-nums">
               {participants.filter((p) => p.category === 'TKO').length} /{' '}
-              {participants.filter((p) => p.category === 'TKNO').length}
+              {participants.filter((p) => p.category === 'TKNO').length} /{' '}
+              {participants.filter((p) => p.category === 'MAGANG').length}
             </div>
           </div>
           <div>

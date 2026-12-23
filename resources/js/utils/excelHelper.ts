@@ -90,8 +90,8 @@ export function validateImportRows(
     if (!name) errors.push('Nama wajib diisi');
     if (!badge) errors.push('Badge wajib diisi');
     if (!unitKerja) errors.push('Unit Kerja wajib diisi');
-    if (rawCat !== 'TKO' && rawCat !== 'TKNO') {
-      errors.push('Kategori harus TKO atau TKNO');
+    if (rawCat !== 'TKO' && rawCat !== 'TKNO' && rawCat !== 'MAGANG') {
+      errors.push('Kategori harus TKO, TKNO atau Magang');
     }
 
     if (badge && seenBadges.has(badge)) {

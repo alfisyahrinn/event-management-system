@@ -37,7 +37,8 @@ export const DashboardPage: React.FC = () => {
     const notAttended = total - attended;
     const tkoList = activeParticipants.filter((p) => p.category === 'TKO');
     const tko = tkoList.length;
-    const tkno = total - tko;
+    const magang = activeParticipants.filter((p) => p.category === 'MAGANG').length;
+    const tkno = total - tko - magang;
     const tkoHatGiven = tkoList.filter((p) => p.hatDistributed).length;
     const tkoHatPending = tkoList.filter((p) => p.attended && !p.hatDistributed).length;
     const tkoNotArrived = Math.max(0, tko - tkoHatGiven - tkoHatPending);
@@ -56,6 +57,7 @@ export const DashboardPage: React.FC = () => {
       notAttended,
       tko,
       tkno,
+      magang,
       tkoHatGiven,
       tkoHatPending,
       tkoNotArrived,
@@ -80,8 +82,9 @@ export const DashboardPage: React.FC = () => {
     () => [
       { name: 'TKO', value: summary.tko, color: '#004B87' },
       { name: 'TKNO', value: summary.tkno, color: '#F7B928' },
+      ...(summary.magang > 0 ? [{ name: 'Magang', value: summary.magang, color: '#34D399' }] : []),
     ],
-    [summary.tko, summary.tkno],
+    [summary.tko, summary.tkno, summary.magang],
   );
 
   const quotaDonut = useMemo(

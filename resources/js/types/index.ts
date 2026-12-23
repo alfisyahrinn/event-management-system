@@ -6,7 +6,7 @@ export type UserRole =
   | 'VIEWER'
   | 'STAGE_DISPLAY';
 
-export type ParticipantCategory = 'TKO' | 'TKNO';
+export type ParticipantCategory = 'TKO' | 'TKNO' | 'MAGANG';
 
 export type EventStatus =
   | 'DRAFT'

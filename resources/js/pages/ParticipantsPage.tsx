@@ -244,6 +244,7 @@ export const ParticipantsPage: React.FC = () => {
             <option value="ALL">Semua Kategori</option>
             <option value="TKO">TKO</option>
             <option value="TKNO">TKNO</option>
+            <option value="MAGANG">Magang</option>
           </select>
 
           <select
@@ -529,6 +530,7 @@ export const ParticipantsPage: React.FC = () => {
                   >
                     <option value="TKO">TKO (Berhak Topi)</option>
                     <option value="TKNO">TKNO</option>
+                    <option value="MAGANG">Magang</option>
                   </select>
                 </div>
               </div>
