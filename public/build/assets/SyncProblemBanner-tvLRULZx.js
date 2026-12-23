@@ -1,0 +1,1 @@
+import{T as e,r as t,t as n}from"./app-BRA3snAD.js";e();var r=t(),i=()=>{let{state:e}=n();return e.syncError?r.jsx(`div`,{className:`fixed left-1/2 top-3 z-[100] -translate-x-1/2 rounded-lg bg-red-600/95 px-4 py-2 text-center text-sm font-semibold text-white shadow-lg`,children:e.syncError}):null};export{i as t};

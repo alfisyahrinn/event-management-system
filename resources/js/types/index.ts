@@ -355,4 +355,6 @@ export interface PimSnapshot extends PimAppState {
   dataVersion?: number;
   /** Headcount sent by the light monitor endpoint (the monitor does not load the full participant list). */
   attendanceCounts?: { attended: number; total: number };
+  /** Set while a big screen cannot reach the server (token refused, offline); shown as a banner. */
+  syncError?: string | null;
 }

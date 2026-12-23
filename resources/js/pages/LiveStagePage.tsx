@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import { Maximize2, Minimize2, Volume2, VolumeX } from 'lucide-react';
 import { StageCanvas } from '../components/StageCanvas.tsx';
+import { SyncProblemBanner } from '../components/SyncProblemBanner.tsx';
 import { usePimStore, useStageToken } from '../store/usePimStore.tsx';
 import { audioManager } from '../utils/audioManager.ts';
 import { sfx } from '../box3d/sound.js';
@@ -156,6 +157,7 @@ export const LiveStagePage: React.FC = () => {
 
   return (
     <div className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#031B3A]">
+      <SyncProblemBanner />
       <StageCanvas
         event={stageEvent}
         prizes={stagePrizes}

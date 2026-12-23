@@ -889,6 +889,14 @@ function useLiveSync(
         'GET',
         `/live/events/${eventId}/sequence?since=${known.current.sequence}`,
       );
+      const problem = !failed(result)
+        ? null
+        : result.status === 403 || result.status === 401
+          ? 'Token layar tidak berlaku (dicabut atau dihapus). Buka tautan token yang baru.'
+          : result.status === 0
+            ? 'Tidak terhubung ke server. Mencoba lagi...'
+            : null;
+      if (!stopped && latest.current.syncError !== problem) patch((s) => ({ ...s, syncError: problem }));
       if (!stopped && !failed(result)) {
         if (result.data.stage) applyStage(result.data.stage);
         if (result.data.dataVersion !== known.current.dataVersion) {

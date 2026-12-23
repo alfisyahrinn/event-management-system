@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import { CheckCircle2, Maximize2, Minimize2, ScanLine, ShieldAlert, XCircle } from 'lucide-react';
 import { PIM_LOGO_URL } from '../data/constants.ts';
+import { SyncProblemBanner } from '../components/SyncProblemBanner.tsx';
 import { usePimStore, useStageToken } from '../store/usePimStore.tsx';
 import type { LastScan } from '../types/index.ts';
 
@@ -69,6 +70,8 @@ export const AttendanceDisplayPage: React.FC = () => {
           : 'radial-gradient(ellipse 84% 66% at 50% 38%, #0C4B8E 0%, #04244E 46%, #020E22 100%)',
       }}
     >
+      <SyncProblemBanner />
+
       {/* Header */}
       <header className="flex items-center justify-between px-[4vw] pt-[3vh]">
         <div className="flex items-center gap-4">
