@@ -384,7 +384,8 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   /** Pull a fresh snapshot (used after live calls that change several lists at once). */
   const refresh = useCallback(() => {
-    router.reload({ only: ['pim'], headers: authHeaders() });
+    // async: a background refresh must not cancel (or be cancelled by) something the user just clicked, e.g. Logout
+    router.reload({ only: ['pim'], headers: authHeaders(), async: true });
   }, []);
 
   // ---- auth ----------------------------------------------------------------------------------------------------------

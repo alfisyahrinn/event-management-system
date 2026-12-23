@@ -5,9 +5,30 @@ import { AdminLayout } from './components/AdminLayout.tsx';
 import { PimStoreProvider } from './store/usePimStore.tsx';
 import { configureEcho } from '@laravel/echo-react';
 
-configureEcho({
+// The server says whether (and where) a WebSocket server runs; the screens fall back to polling without one.
+function readRealtime(): { key: string; host: string; port: number; scheme: string } | null {
+  try {
+    const raw = document.querySelector('meta[name="realtime"]')?.getAttribute('content');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+const realtime = readRealtime();
+
+if (realtime) {
+  configureEcho({
     broadcaster: 'reverb',
-});
+    key: realtime.key,
+    wsHost: realtime.host,
+    wsPort: realtime.port,
+    wssPort: realtime.port,
+    forceTLS: realtime.scheme === 'https',
+    enabledTransports: ['ws', 'wss'],
+  });
+} else {
+  configureEcho({ broadcaster: 'null' });
+}
 
 // Pages export a named component (`export const DashboardPage`), kept as it was before the move to Inertia.
 type PageModule = Record<string, ResolvedComponent>;
