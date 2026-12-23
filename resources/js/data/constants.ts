@@ -1,7 +1,8 @@
+import { withBase } from '../lib/http.ts';
 import type { EventSettings } from '../types/index.ts';
 
-export const PIM_LOGO_URL = '/assets/aistudio/image_1a5152ea.png';
-export const STAGE_BACKDROP_URL = '/images/stage_hero_backdrop_1797821033618.jpg';
+export const PIM_LOGO_URL = withBase('/assets/aistudio/image_1a5152ea.png');
+export const STAGE_BACKDROP_URL = withBase('/images/stage_hero_backdrop_1797821033618.jpg');
 
 export const UNIT_KERJA_LIST = [
   'Produksi',

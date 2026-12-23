@@ -1,3 +1,4 @@
+import { withBase } from '../lib/http.ts';
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { FlaskConical, MonitorPlay, Play, RefreshCw, Trash2 } from 'lucide-react';
@@ -20,7 +21,7 @@ export const SimulationPage: React.FC = () => {
 
   const enterSimulation = async () => {
     const res = await setDrawMode('SIMULATION');
-    if (res.ok) router.visit('/lucky-draw/control');
+    if (res.ok) router.visit(withBase('/lucky-draw/control'));
   };
 
   const stageHref = `/stage/${activeEvent.id}`;
@@ -36,7 +37,7 @@ export const SimulationPage: React.FC = () => {
         </div>
         <div className="flex items-center gap-2">
           <a
-            href={stageHref}
+            href={withBase(stageHref)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setDrawMode('SIMULATION')}

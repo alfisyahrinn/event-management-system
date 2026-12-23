@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { Gift } from 'lucide-react';
+import { withBase } from '../lib/http.ts';
 import type { Prize } from '../types/index.ts';
 
 interface PrizeVisualProps {
@@ -115,7 +116,7 @@ export const PrizeVisual: React.FC<PrizeVisualProps> = ({
   if (prize.imageUrl && !imgError) {
     return (
       <img
-        src={prize.imageUrl}
+        src={withBase(prize.imageUrl)}
         alt={prize.productName}
         referrerPolicy="no-referrer"
         onError={() => setImgError(true)}

@@ -1,3 +1,4 @@
+import { withBase } from '../lib/http.ts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import { Maximize2, Minimize2, Volume2, VolumeX } from 'lucide-react';
@@ -207,7 +208,7 @@ export const LiveStagePage: React.FC = () => {
           {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
         </button>
         <a
-          href="/lucky-draw/control"
+          href={withBase('/lucky-draw/control')}
           className="rounded-lg bg-[#031B3A]/75 border border-white/20 px-2.5 py-2 text-[11px] font-medium text-white backdrop-blur-sm hover:bg-[#031B3A]"
         >
           Dashboard

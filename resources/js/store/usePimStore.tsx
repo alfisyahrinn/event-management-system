@@ -24,7 +24,7 @@ import type {
 import { NO_PERMISSIONS } from '../types/index.ts';
 import { DEFAULT_EVENT_SETTINGS } from '../data/constants.ts';
 import { sfx } from '../box3d/sound.js';
-import { api, authHeaders, failed, rememberStageToken, snakeKeys } from '../lib/http.ts';
+import { api, authHeaders, failed, rememberStageToken, snakeKeys, withBase } from '../lib/http.ts';
 import type { ToastItem } from '../components/ToastHost.tsx';
 import { ToastHost } from '../components/ToastHost.tsx';
 
@@ -343,7 +343,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       options: { forceFormData?: boolean } = {},
     ) =>
       new Promise<{ outcome: Outcome; page?: { props: PageProps } }>((resolve) => {
-        router.visit(url, {
+        router.visit(withBase(url), {
           method,
           data: data as never,
           preserveScroll: true,
@@ -389,7 +389,7 @@ export const PimStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // ---- auth ----------------------------------------------------------------------------------------------------------
   const logout = useCallback(() => {
-    router.post('/logout');
+    router.post(withBase('/logout'));
   }, []);
 
   // ---- events --------------------------------------------------------------------------------------------------------

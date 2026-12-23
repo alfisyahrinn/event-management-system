@@ -1,3 +1,4 @@
+import { withBase } from '../lib/http.ts';
 import React, { useMemo, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, Download, FileSpreadsheet, Upload } from 'lucide-react';
@@ -105,7 +106,7 @@ export const ParticipantsImportPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <Link
-            href="/participants"
+            href={withBase('/participants')}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0068AC] hover:text-[#004B87] mb-2"
           >
             <ArrowLeft className="h-3.5 w-3.5" />

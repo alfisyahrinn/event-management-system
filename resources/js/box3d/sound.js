@@ -57,7 +57,7 @@ function loadFiles() {
   filesRequested = true;
   const c = ac();
   for (const name of FILES.filter((n) => available.includes(n))) {
-    fetch(`/sounds/box/${name}.mp3`)
+    fetch(`${document.querySelector('meta[name="app-base"]')?.getAttribute('content') ?? ''}/sounds/box/${name}.mp3`)
       .then((r) => (r.ok && (r.headers.get('content-type') || '').startsWith('audio') ? r.arrayBuffer() : null))
       .then((ab) => ab && c.decodeAudioData(ab))
       .then((buf) => { if (buf) buffers[name] = buf; })

@@ -19,6 +19,20 @@ export function failed<T>(result: ApiResult<T>): result is ApiFailure {
   return !result.ok;
 }
 
+// The app may live in a sub-folder (https://host/lucky-draw). The server tells us which one in a <meta> tag.
+export const BASE_PATH: string = (document.querySelector('meta[name="app-base"]')?.getAttribute('content') ?? '').replace(/\/$/, '');
+
+/** "/events" -> "/lucky-draw/events". Full URLs, data: URLs and already-prefixed paths are left alone. */
+export function withBase(path: string): string {
+  if (!BASE_PATH || !path.startsWith('/') || path.startsWith('//')) return path;
+  return path === BASE_PATH || path.startsWith(`${BASE_PATH}/`) ? path : BASE_PATH + path;
+}
+
+/** "/lucky-draw/events" -> "/events" (for comparing with the menu paths). */
+export function stripBase(path: string): string {
+  return BASE_PATH && (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`)) ? path.slice(BASE_PATH.length) || '/' : path;
+}
+
 const STAGE_TOKEN_KEY = 'pim_stage_token';
 
 function readCookie(name: string): string {
@@ -78,7 +92,7 @@ export async function api<T = Record<string, unknown>>(
   body?: unknown,
 ): Promise<ApiResult<T>> {
   try {
-    const response = await fetch(url, {
+    const response = await fetch(withBase(url), {
       method,
       credentials: 'same-origin',
       headers: { ...authHeaders(), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
@@ -89,7 +103,7 @@ export async function api<T = Record<string, unknown>>(
 
     if (response.ok) return { ok: true, data: payload as T };
 
-    if (response.status === 401) window.location.assign('/login');
+    if (response.status === 401) window.location.assign(withBase('/login'));
 
     const fallback = STATUS_MESSAGES[response.status] ?? 'Terjadi kesalahan pada server.';
     return { ok: false, status: response.status, error: response.status === 422 ? firstError(payload, fallback) : fallback };

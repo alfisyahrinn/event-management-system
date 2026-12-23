@@ -1,3 +1,4 @@
+import { withBase } from '../lib/http.ts';
 import React, { useState } from 'react';
 import { Copy, KeyRound, Pencil, Plus, Power, RotateCcw, ShieldOff, X } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
@@ -64,8 +65,8 @@ export const UsersPage: React.FC = () => {
     navigator.clipboard?.writeText(text).catch(() => {});
     notify('Tautan disalin', undefined, 'success');
   };
-  const stageLink = freshToken ? `${window.location.origin}/stage/${activeEvent.id}?token=${freshToken}` : '';
-  const attendanceLink = freshToken ? `${window.location.origin}/attendance-display/${activeEvent.id}?token=${freshToken}` : '';
+  const stageLink = freshToken ? `${window.location.origin}${withBase(`/stage/${activeEvent.id}`)}?token=${freshToken}` : '';
+  const attendanceLink = freshToken ? `${window.location.origin}${withBase(`/attendance-display/${activeEvent.id}`)}?token=${freshToken}` : '';
 
   return (
     <div className="space-y-6">

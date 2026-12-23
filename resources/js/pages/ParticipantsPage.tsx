@@ -1,3 +1,4 @@
+import { withBase } from '../lib/http.ts';
 import React, { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import {
@@ -195,7 +196,7 @@ export const ParticipantsPage: React.FC = () => {
           {permissions.manageParticipants && (
             <>
               <Link
-                href="/participants/import"
+                href={withBase('/participants/import')}
                 className="flex items-center gap-1.5 rounded-lg border border-[#004B87]/30 bg-blue-50/70 px-3 py-2 text-xs font-semibold text-[#004B87] hover:bg-blue-100/70 whitespace-nowrap"
               >
                 <Upload className="h-3.5 w-3.5" />

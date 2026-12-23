@@ -1,0 +1,25 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Pass the Authorization header on to PHP
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # 1. Never serve anything outside public/ (code, .env, .git, vendor, scripts, backups ...)
+    RewriteRule ^(\.env|\.git|artisan$) - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|docs|lang|node_modules|resources|routes|storage/(app|framework|logs)|tests|vendor)(/|$) - [F,L,NC]
+    RewriteRule \.(json|lock|xml|ts|md|bat|zip|log|sh|sql)$ - [F,L,NC]
+
+    # 2. Static files live in public/: serve them without "/public" in the address
+    RewriteRule ^(build|images|sounds|assets|fonts|storage)/(.*)$ public/$1/$2 [L,NC]
+    RewriteRule ^(favicon\.ico|favicon\.png|robots\.txt)$ public/$1 [L,NC]
+
+    # 3. Everything else that is not a real file goes to Laravel through the root index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>

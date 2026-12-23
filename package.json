@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:lucky-draw": "tsc --noEmit && vite build --base=/lucky-draw/build/",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

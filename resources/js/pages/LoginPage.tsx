@@ -1,3 +1,4 @@
+import { withBase } from '../lib/http.ts';
 import React, { useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
@@ -23,7 +24,7 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    post('/login');
+    post(withBase('/login'));
   };
 
   return (

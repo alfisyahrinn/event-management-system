@@ -1,3 +1,4 @@
+import { withBase } from '../lib/http.ts';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
@@ -424,7 +425,7 @@ export const ControlCenterPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [runSingleCardDraw, autoActive, showPairing, activeEvent.settings.audio.muted, updateAudioSettings]);
 
-  const stageUrl = `${window.location.origin}/stage/${activeEvent.id}`;
+  const stageUrl = `${window.location.origin}${withBase(`/stage/${activeEvent.id}`)}`;
   const stageHref = `/stage/${activeEvent.id}`;
 
   const isSim = state.activeDrawMode === 'SIMULATION';
@@ -472,7 +473,7 @@ export const ControlCenterPage: React.FC = () => {
             <span>URL Layar</span>
           </button>
           <a
-            href={stageHref}
+            href={withBase(stageHref)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-lg bg-[#004B87] px-4 py-2 text-xs font-semibold text-white hover:bg-[#003968] whitespace-nowrap transition-colors"

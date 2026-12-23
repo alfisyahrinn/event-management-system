@@ -1,3 +1,4 @@
+import { withBase } from '../lib/http.ts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -165,7 +166,7 @@ export const AttendancePage: React.FC = () => {
           </div>
 
           <a
-            href={`#/attendance-display/${activeEvent.id}`}
+            href={withBase(`/attendance-display/${activeEvent.id}`)}
             target="_blank"
             rel="noopener"
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#004B87] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#003968] whitespace-nowrap"

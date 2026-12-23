@@ -20,6 +20,7 @@ import { PIM_LOGO_URL } from '../data/constants.ts';
 import { usePimStore } from '../store/usePimStore.tsx';
 import { ROLE_LABELS } from '../types/index.ts';
 import { PageSkeleton } from './PageSkeleton.tsx';
+import { stripBase, withBase } from '../lib/http.ts';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -43,7 +44,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
     notify,
   } = usePimStore();
   const { url } = usePage();
-  const pathname = url.split('?')[0];
+  const pathname = stripBase(url.split('?')[0]);
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -114,7 +115,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           return (
             <Link
               key={item.to}
-              href={item.to}
+              href={withBase(item.to)}
               title={collapsed ? item.label : undefined}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
                 collapsed ? 'justify-center' : ''
@@ -233,7 +234,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
             </span>
 
             <a
-              href={stageHref}
+              href={withBase(stageHref)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 rounded-lg bg-[#004B87] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#003968] whitespace-nowrap shrink-0"

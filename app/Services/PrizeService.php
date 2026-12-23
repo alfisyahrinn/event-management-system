@@ -131,7 +131,7 @@ final class PrizeService
     private function withImage(array $data, ?UploadedFile $image): array
     {
         if ($image !== null) {
-            $url = Storage::disk('public')->url($image->store('prizes', 'public'));
+            $url = '/storage/'.$image->store('prizes', 'public');
             $data['image_url'] = $url;
             $data['list_image_url'] = null;
         }
