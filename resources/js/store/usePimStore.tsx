@@ -12,6 +12,7 @@ import type {
   Participant,
   ParticipantCategory,
   PimEvent,
+  LastScan,
   PimSnapshot,
   Prize,
   PrizeClaimStatus,
@@ -823,6 +824,14 @@ function useLiveSync(
     if (!failed(result)) applyStage(result.data);
   }, [eventId, applyStage]);
 
+  const latest = useRef(state);
+  latest.current = state;
+
+  const syncLastScan = useCallback(async () => {
+    const result = await api<{ lastScan: LastScan | null }>('GET', `/live/events/${eventId}/last-scan`);
+    if (!failed(result)) patch((s) => ({ ...s, lastScan: result.data.lastScan }));
+  }, [eventId, patch]);
+
   // Several rings in a row (a draw sends a few) become one reload.
   const reloadTimer = useRef<number>(0);
   const reloadSoon = useCallback(() => {
@@ -834,11 +843,25 @@ function useLiveSync(
   const live = enabled && eventId !== PLACEHOLDER_EVENT.id;
   const channelEvent = live ? eventId : '0';
 
-  useEchoPublic<{ sequence: number }>(`stage.${channelEvent}`, '.stage.changed', (e) => {
-    if (live && e.sequence > known.current.sequence) void syncStage();
+  // The stage bell carries the stage state itself (no names), so most phases need no extra request at all.
+  useEchoPublic<{ sequence: number; stage?: StageState }>(`stage.${channelEvent}`, '.stage.changed', (e) => {
+    if (!live || e.sequence <= known.current.sequence) return;
+    const stage = e.stage;
+    const pending = stage?.pendingWinnerResultId;
+    const winnerKnown = !pending || [...latest.current.drawResults, ...latest.current.simulationResults].some((r) => r.id === pending);
+    if (!stage || !winnerKnown) {
+      void syncStage(); // a new draw whose winner this screen has not got yet: fetched once, the next phases are instant
+      return;
+    }
+    patch((s) => (s.stageState.sequence > stage.sequence ? s : { ...s, stageState: stage, activeDrawMode: stage.mode }));
   });
-  useEchoPublic(`data.${channelEvent}`, '.data.changed', () => {
-    if (live) reloadSoon();
+  useEchoPublic<{ scope?: string }>(`data.${channelEvent}`, '.data.changed', (e) => {
+    if (!live) return;
+    // The winner is picked before the stage command follows: fetch it right away (small) so the screen is ready in time.
+    if (e.scope === 'draw' || e.scope === 'winner' || e.scope === 'simulation') void syncStage();
+    // The tap itself never travels over the public channel: ask for it (small), then let the full lists follow.
+    if (e.scope === 'attendance') void syncLastScan();
+    reloadSoon();
   });
 
   // Big screens and a draw in progress need the quickest updates; an idle admin page can relax.

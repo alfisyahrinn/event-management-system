@@ -16,11 +16,13 @@ use App\Http\Resources\StageStateResource;
 use App\Models\DrawResult;
 use App\Models\Event;
 use App\Models\StageState;
+use App\Services\AttendanceService;
 use App\Services\Doorbell;
 use App\Services\StageService;
 use App\Services\StageTokenService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /** Commands for the big screen. Every answer carries the new stage state so the caller updates at once. */
 final class StageController extends Controller
@@ -109,6 +111,12 @@ final class StageController extends Controller
         }
 
         return response()->json($payload);
+    }
+
+    /** The latest RFID tap (no card number). Small on purpose: the monitor asks for it the moment the bell rings. */
+    public function lastScan(Event $event): JsonResponse
+    {
+        return response()->json(['lastScan' => Cache::get(AttendanceService::lastScanKey($event->id))]);
     }
 
     private function respond(Request $request, StageState $state): JsonResponse

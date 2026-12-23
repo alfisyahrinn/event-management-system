@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Events\DataChanged;
 use App\Events\StageChanged;
+use App\Http\Resources\StageStateResource;
 use App\Models\StageState;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +20,7 @@ final class Doorbell
 {
     public function stage(StageState $state): void
     {
-        $this->safely(fn () => StageChanged::dispatch($state->event_id, $state->sequence));
+        $this->safely(fn () => StageChanged::dispatch($state->event_id, $state->sequence, (new StageStateResource($state))->resolve()));
     }
 
     /** Screens that cannot hear the bell compare this counter instead (see the sequence endpoint). */

@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Events\StageChanged;
 use App\Models\AttendanceRecord;
 use App\Models\Event;
 use App\Models\Participant;
 use App\Services\AttendanceService;
 use App\Services\Doorbell;
+use App\Services\StageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -104,6 +106,35 @@ class AttendanceTest extends TestCase
         $this->signIn(UserRole::Viewer);
 
         $this->deleteJson("/live/attendance/{$record->id}")->assertForbidden();
+    }
+
+    public function test_last_scan_endpoint_gives_the_monitor_the_tap_without_a_card_number(): void
+    {
+        $this->signIn(UserRole::OperatorAttendance);
+        $event = $this->activeEvent();
+        Participant::factory()->create(['event_id' => $event->id, 'card_number' => '321654987', 'name' => 'Budi', 'category' => 'TKNO']);
+        $this->scan($event->id, '321654987')->assertOk();
+
+        $json = $this->getJson("/live/events/{$event->id}/last-scan")->assertOk()->json('lastScan');
+
+        $this->assertSame('SUCCESS_TKNO', $json['outcome']);
+        $this->assertSame('Budi', $json['name']);
+        $this->assertStringNotContainsString('321654987', json_encode($json));
+    }
+
+    public function test_stage_bell_carries_only_the_stage_state(): void
+    {
+        $event = $this->activeEvent();
+        $state = app(StageService::class)->ensureFor($event);
+        \Illuminate\Support\Facades\Event::fake([StageChanged::class]);
+
+        app(Doorbell::class)->stage($state);
+
+        \Illuminate\Support\Facades\Event::assertDispatched(StageChanged::class, function (StageChanged $e): bool {
+            $payload = json_encode($e->broadcastWith());
+
+            return isset($e->broadcastWith()['stage']['phase']) && ! str_contains($payload, 'name') && ! str_contains($payload, 'badge');
+        });
     }
 
     public function test_tkno_card_gets_no_hat(): void

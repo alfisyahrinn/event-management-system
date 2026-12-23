@@ -44,4 +44,5 @@ Route::middleware(['display', 'throttle:live'])->group(function (): void {
     Route::post('events/{event}/heartbeat', [StageController::class, 'heartbeat'])->name('heartbeat');
     Route::get('events/{event}/sequence', [StageController::class, 'sequence'])->name('sequence');
     Route::get('events/{event}/stage-state', [StageController::class, 'state'])->name('stage-state');
+    Route::get('events/{event}/last-scan', [StageController::class, 'lastScan'])->name('last-scan');
 });
