@@ -34,4 +34,10 @@ class User extends Authenticatable
     {
         return $this->role->can($permission);
     }
+
+    /** First page after login: roles that cannot see the draw (attendance desk) start at the scan desk. */
+    public function homePath(): string
+    {
+        return $this->hasPermission(Permission::ViewDrawData) ? '/dashboard' : '/attendance';
+    }
 }

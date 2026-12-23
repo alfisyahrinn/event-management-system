@@ -61,7 +61,7 @@ final class HandleInertiaRequests extends Middleware
 
         // Big-screen routes carry the event and may have no login (they use a device token instead).
         if ($routeEvent instanceof Event && $request->attributes->get('pim.display') === true) {
-            return $this->snapshots->forDisplay($request, $routeEvent);
+            return $this->snapshots->forDisplay($request, $routeEvent, withDraw: ! $request->routeIs('attendance-display'));
         }
 
         if (! $user instanceof User) {

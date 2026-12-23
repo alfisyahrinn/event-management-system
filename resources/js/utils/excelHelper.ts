@@ -233,6 +233,7 @@ export function exportParticipantsExcel(
   winnersMap: Map<string, DrawResult>,
   includeCardNumber: boolean,
   fileName = 'Data_Peserta_PIM.xlsx',
+  includeDrawStatus = true,
 ) {
   const data = participants.map((p, idx) => {
     const win = winnersMap.get(p.id);
@@ -248,7 +249,7 @@ export function exportParticipantsExcel(
     base.Kategori = p.category;
     base.Status = p.active ? 'Aktif' : 'Nonaktif';
     base.Kehadiran = p.attended ? 'Hadir' : 'Belum Hadir';
-    base['Status Undian'] = win ? `${win.status} (${win.prizeTierName} - ${win.prizeProductName})` : 'Eligible';
+    if (includeDrawStatus) base['Status Undian'] = win ? `${win.status} (${win.prizeTierName} - ${win.prizeProductName})` : 'Eligible';
     return base;
   });
   const ws = XLSX.utils.json_to_sheet(data);

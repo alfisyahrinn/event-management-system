@@ -168,8 +168,8 @@ export const ParticipantsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#102A43]">Data Peserta</h1>
           <p className="mt-0.5 text-sm text-slate-600 tabular-nums">
-            {participants.length.toLocaleString('id-ID')} peserta terdaftar · Aturan kelayakan:{' '}
-            TKO otomatis eligible; TKNO &amp; Magang setelah absen
+            {participants.length.toLocaleString('id-ID')} peserta terdaftar
+            {permissions.viewDrawData && ' · Aturan kelayakan: TKO otomatis eligible; TKNO & Magang setelah absen'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -183,7 +183,7 @@ export const ParticipantsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              exportParticipantsExcel(filtered, winnersMap, permissions.exportCardNumber);
+              exportParticipantsExcel(filtered, winnersMap, permissions.exportCardNumber, undefined, permissions.viewDrawData);
               notify('Export Excel selesai', `${filtered.length} baris peserta diunduh.`, 'success');
             }}
             className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
@@ -276,6 +276,7 @@ export const ParticipantsPage: React.FC = () => {
               <option value="ATTENDED">Hadir</option>
               <option value="NOT_ATTENDED">Belum</option>
             </select>
+            {permissions.viewDrawData && (
             <select
               aria-label="Filter undian"
               value={winFilter}
@@ -290,6 +291,7 @@ export const ParticipantsPage: React.FC = () => {
               <option value="WON">Sudah Menang</option>
               <option value="DISQUALIFIED">Gugur</option>
             </select>
+            )}
           </div>
         </div>
 
@@ -351,7 +353,7 @@ export const ParticipantsPage: React.FC = () => {
                 <th className="px-3 py-3">Card Number</th>
                 <th className="px-3 py-3">Kategori</th>
                 <th className="px-3 py-3">Kehadiran</th>
-                <th className="px-3 py-3">Status Undian</th>
+                {permissions.viewDrawData && <th className="px-3 py-3">Status Undian</th>}
                 {permissions.manageParticipants && <th className="px-4 py-3 text-right">Aksi</th>}
               </tr>
             </thead>
@@ -395,6 +397,7 @@ export const ParticipantsPage: React.FC = () => {
                           {p.attended ? 'Hadir' : 'Belum hadir'}
                         </span>
                       </td>
+                      {permissions.viewDrawData && (
                       <td data-label="Status Undian" className="px-3 py-2.5 text-xs font-medium whitespace-nowrap">
                         {!p.active ? (
                           <span className="text-slate-400">Nonaktif</span>
@@ -412,6 +415,7 @@ export const ParticipantsPage: React.FC = () => {
                           <span className="text-slate-400">{p.active ? 'Belum eligible' : 'Nonaktif'}</span>
                         )}
                       </td>
+                      )}
                       {permissions.manageParticipants && (
                         <td data-label="Aksi" className="px-4 py-2.5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">

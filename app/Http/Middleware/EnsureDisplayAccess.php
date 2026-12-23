@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Enums\Permission;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\StageTokenService;
@@ -25,7 +26,10 @@ final class EnsureDisplayAccess
         abort_unless($event instanceof Event, 404);
 
         $user = $request->user();
-        $allowedUser = $user instanceof User && $user->is_active;
+        $allowedUser = $user instanceof User && $user->is_active && (
+            $user->hasPermission(Permission::ViewDrawData)
+            || $request->routeIs('attendance-display', 'live.sequence', 'live.heartbeat', 'live.last-scan')
+        );
 
         $plain = $request->header('X-Stage-Token') ?? $request->query('token');
         $token = $allowedUser ? null : $this->tokens->resolve(is_string($plain) ? $plain : null, $event);

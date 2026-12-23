@@ -323,6 +323,7 @@ export interface RolePermissions {
   resetOfficial: boolean;
   exportCardNumber: boolean;
   viewAudit: boolean;
+  viewDrawData: boolean;
 }
 
 export const NO_PERMISSIONS: RolePermissions = {
@@ -338,6 +339,7 @@ export const NO_PERMISSIONS: RolePermissions = {
   resetOfficial: false,
   exportCardNumber: false,
   viewAudit: false,
+  viewDrawData: false,
 };
 
 export interface ConnectedStage {

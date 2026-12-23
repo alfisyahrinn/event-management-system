@@ -19,4 +19,5 @@ enum Permission: string
     case ResetOfficial = 'resetOfficial';
     case ExportCardNumber = 'exportCardNumber';
     case ViewAudit = 'viewAudit';
+    case ViewDrawData = 'viewDrawData'; // dashboard, prizes, lucky draw, winners, reports: everything about the draw
 }

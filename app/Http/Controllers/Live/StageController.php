@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Live;
 
 use App\Enums\DrawMode;
+use App\Enums\Permission;
 use App\Enums\StageViewMode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Live\HeartbeatRequest;
@@ -19,6 +20,7 @@ use App\Models\DrawResult;
 use App\Models\Event;
 use App\Models\Participant;
 use App\Models\StageState;
+use App\Models\User;
 use App\Services\AttendanceService;
 use App\Services\Doorbell;
 use App\Services\StageService;
@@ -77,7 +79,17 @@ final class StageController extends Controller
     /** The small part of the data that changes on every stage command, so screens need not reload everything. */
     public function state(Request $request, Event $event): JsonResponse
     {
+        abort_unless($this->mayReadDraw($request), 403);
+
         return response()->json($this->statePayload($request, $event));
+    }
+
+    /** Device-token screens and roles with draw access may read results; an attendance-only login may not. */
+    private function mayReadDraw(Request $request): bool
+    {
+        $user = $request->user();
+
+        return ! $user instanceof User || $user->hasPermission(Permission::ViewDrawData);
     }
 
     /** @return array<string, mixed> */
@@ -109,7 +121,7 @@ final class StageController extends Controller
             'updatedAt' => $state?->updated_at?->getTimestampMs() ?? 0,
         ];
 
-        if ($request->query->has('since') && (int) $request->query('since') !== $sequence) {
+        if ($this->mayReadDraw($request) && $request->query->has('since') && (int) $request->query('since') !== $sequence) {
             $payload['stage'] = $this->statePayload($request, $event);
         }
 

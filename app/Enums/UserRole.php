@@ -21,11 +21,11 @@ enum UserRole: string
             self::AdminEvent => [
                 Permission::ManageEvents, Permission::ManageParticipants, Permission::ManagePrizes,
                 Permission::RunDraw, Permission::ConfirmWinner, Permission::ManageSettings,
-                Permission::ExportCardNumber, Permission::ViewAudit,
+                Permission::ExportCardNumber, Permission::ViewAudit, Permission::ViewDrawData,
             ],
-            self::OperatorLuckyDraw => [Permission::RunDraw, Permission::ConfirmWinner],
+            self::OperatorLuckyDraw => [Permission::RunDraw, Permission::ConfirmWinner, Permission::ViewDrawData],
             self::OperatorAttendance => [Permission::ManageAttendance],
-            self::Viewer => [Permission::ViewAudit],
+            self::Viewer => [Permission::ViewAudit, Permission::ViewDrawData],
             self::StageDisplay => [],
         };
     }

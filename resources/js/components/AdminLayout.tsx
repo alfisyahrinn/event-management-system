@@ -23,12 +23,12 @@ import { PageSkeleton } from './PageSkeleton.tsx';
 import { stripBase, withBase } from '../lib/http.ts';
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, perm: 'viewDrawData' },
   { to: '/participants', label: 'Peserta', icon: Users },
-  { to: '/prizes', label: 'Hadiah', icon: Gift },
+  { to: '/prizes', label: 'Hadiah', icon: Gift, perm: 'viewDrawData' },
   { to: '/attendance', label: 'Absensi RFID', icon: ScanLine },
-  { to: '/lucky-draw/control', label: 'Lucky Draw', icon: SlidersHorizontal },
-  { to: '/winners', label: 'Pemenang', icon: Award },
+  { to: '/lucky-draw/control', label: 'Lucky Draw', icon: SlidersHorizontal, perm: 'viewDrawData' },
+  { to: '/winners', label: 'Pemenang', icon: Award, perm: 'viewDrawData' },
   { to: '/events', label: 'Acara', icon: CalendarDays, perm: 'manageEvents' },
   { to: '/users', label: 'Akun', icon: UserCog, perm: 'manageUsers' },
 ] as const;
@@ -233,15 +233,17 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               {clock}
             </span>
 
-            <a
-              href={withBase(stageHref)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-lg bg-[#004B87] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#003968] whitespace-nowrap shrink-0"
-            >
-              <MonitorPlay className="h-4 w-4" />
-              <span>Buka Live Stage</span>
-            </a>
+            {permissions.viewDrawData && (
+              <a
+                href={withBase(stageHref)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-lg bg-[#004B87] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#003968] whitespace-nowrap shrink-0"
+              >
+                <MonitorPlay className="h-4 w-4" />
+                <span>Buka Live Stage</span>
+              </a>
+            )}
           </div>
         </header>
 

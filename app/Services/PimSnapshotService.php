@@ -59,7 +59,7 @@ final class PimSnapshotService
         $request->attributes->set('pim.show_card_numbers', $showCards);
 
         return [
-            ...$this->eventData($request, $event, attendanceLimit: null),
+            ...$this->eventData($request, $event, attendanceLimit: null, withDraw: $user->hasPermission(Permission::ViewDrawData)),
             'currentUser' => (new UserResource($user))->resolve($request),
             'users' => $withAccounts && $user->hasPermission(Permission::ManageUsers)
                 ? $this->resolve(UserResource::collection(User::query()->orderBy('id')->get()), $request)
@@ -79,12 +79,12 @@ final class PimSnapshotService
      *
      * @return array<string, mixed>
      */
-    public function forDisplay(Request $request, Event $event): array
+    public function forDisplay(Request $request, Event $event, bool $withDraw = true): array
     {
         $request->attributes->set('pim.show_card_numbers', false);
 
         return [
-            ...$this->eventData($request, $event, attendanceLimit: self::DISPLAY_ATTENDANCE_LIMIT),
+            ...$this->eventData($request, $event, attendanceLimit: self::DISPLAY_ATTENDANCE_LIMIT, withDraw: $withDraw),
             'currentUser' => null,
             'users' => [],
             'stageTokens' => [],
@@ -94,7 +94,7 @@ final class PimSnapshotService
     }
 
     /** @return array<string, mixed> */
-    private function eventData(Request $request, Event $event, ?int $attendanceLimit): array
+    private function eventData(Request $request, Event $event, ?int $attendanceLimit, bool $withDraw = true): array
     {
         $stageState = $this->stage->ensureFor($event);
 
@@ -121,8 +121,9 @@ final class PimSnapshotService
                 Participant::query()->where('event_id', $event->id)->inPool(DrawMode::Simulation)->orderBy('no')->get(),
             ), $request),
             'prizes' => $this->resolve(PrizeResource::collection($event->prizes()->get()), $request),
-            'drawResults' => $this->resolve(DrawResultResource::collection($official), $request),
-            'simulationResults' => $this->resolve(DrawResultResource::collection($simulation), $request),
+            // the entrance monitor and the attendance desk never receive who won
+            'drawResults' => $withDraw ? $this->resolve(DrawResultResource::collection($official), $request) : [],
+            'simulationResults' => $withDraw ? $this->resolve(DrawResultResource::collection($simulation), $request) : [],
             'attendanceRecords' => $this->resolve(AttendanceRecordResource::collection(
                 AttendanceRecord::query()->where('event_id', $event->id)->with('participant')
                     ->orderByDesc('checked_in_at')->when($attendanceLimit, fn ($q, int $n) => $q->limit($n))->get(),

@@ -30,7 +30,7 @@ final class LoginController extends Controller
     {
         $user = $this->auth->login($request, $request->string('username')->toString(), $request->string('password')->toString(), $request->boolean('remember'));
 
-        return redirect()->intended('/dashboard')
+        return redirect()->intended($user->homePath())
             ->with('toast', Toast::success('Selamat datang, '.$user->role->label()));
     }
 

@@ -11,7 +11,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect(Auth::check() ? '/dashboard' : '/login'));
+Route::get('/', fn () => redirect(Auth::check() ? Auth::user()->homePath() : '/login'));
 
 // ---- Guests -------------------------------------------------------------------------------------------------------
 Route::middleware('guest')->group(function (): void {
@@ -30,16 +30,20 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     // Pages that only read the shared `pim` data
-    Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
     Route::inertia('/events', 'Events')->name('events.index');
     Route::inertia('/participants', 'Participants')->name('participants.index');
     Route::inertia('/participants/import', 'ParticipantsImport')->name('participants.import');
-    Route::inertia('/prizes', 'Prizes')->name('prizes.index');
-    Route::inertia('/lucky-draw/control', 'ControlCenter')->name('control-center');
-    Route::inertia('/lucky-draw/history', 'DrawHistory')->name('draw-history');
-    Route::inertia('/lucky-draw/simulation', 'Simulation')->name('simulation');
-    Route::inertia('/winners', 'Winners')->name('winners');
-    Route::inertia('/reports', 'Reports')->name('reports');
+
+    // Everything about the draw (an attendance-only role must not even see who won)
+    Route::middleware('can:viewDrawData')->group(function (): void {
+        Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
+        Route::inertia('/prizes', 'Prizes')->name('prizes.index');
+        Route::inertia('/lucky-draw/control', 'ControlCenter')->name('control-center');
+        Route::inertia('/lucky-draw/history', 'DrawHistory')->name('draw-history');
+        Route::inertia('/lucky-draw/simulation', 'Simulation')->name('simulation');
+        Route::inertia('/winners', 'Winners')->name('winners');
+        Route::inertia('/reports', 'Reports')->name('reports');
+    });
     Route::inertia('/attendance', 'Attendance')->name('attendance');
     Route::redirect('/attedance', '/attendance'); // old misspelt address
     Route::inertia('/merchandise', 'Merchandise')->name('merchandise');
